@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-navy: #0A1F38;
+  --color-brand-navy-dark: #071526;
+  --color-brand-navy-light: #123359;
+  --color-brand-cyan: #0E7490;
+  --color-brand-cyan-light: #06B6D4;
+  --color-brand-cyan-dark: #155E75;
+  --color-brand-amber: #D97706;
+  --color-brand-amber-light: #F59E0B;
+  --color-brand-amber-dark: #B45309;
+  --color-brand-slate: #F8FAFC;
+  --color-brand-card: #FFFFFF;
+  --color-brand-border: #E2E8F0;
+}
+
+:root {
+  --navy: #0A1F38;
+  --navy-dark: #071526;
+  --cyan: #0E7490;
+  --cyan-light: #06B6D4;
+  --amber: #D97706;
+  --amber-light: #F59E0B;
+  --slate-bg: #F8FAFC;
+  --card-white: #FFFFFF;
+  --border-slate: #E2E8F0;
+}
+
+/* Ensure background is never pitch-black */
+html {
+  scroll-behavior: smooth;
+  background-color: #F8FAFC;
+  color: #0A1F38;
+}
+
+body {
+  background-color: #F8FAFC;
+  color: #0A1F38;
+  min-height: 100vh;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Drilling rig animation keyframes */
+@keyframes drillPulse {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+@keyframes waterRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+}
+
+.animate-drill {
+  animation: drillPulse 2.4s ease-in-out infinite;
+}
+
+.animate-water-ripple {
+  animation: waterRipple 4s ease-in-out infinite;
+}
