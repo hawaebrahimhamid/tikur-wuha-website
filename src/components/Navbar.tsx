@@ -75,11 +75,11 @@ export default function Navbar({ onOpenAI }: NavbarProps) {
           {/* Right Action Buttons */}
           <div className="hidden lg:flex items-center space-x-3">
             <a
-              href="tel:+251912221993"
+              href="tel:+251911204016"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white rounded-lg border border-slate-700 hover:border-cyan-500/60 bg-[#0A1F38]/60 transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5 text-[#D97706]" />
-              <span>+251 91 222 1993</span>
+              <span>+251 91 120 4016</span>
             </a>
 
             <button
@@ -122,7 +122,7 @@ export default function Navbar({ onOpenAI }: NavbarProps) {
               <span>Grade One Certified: WWDC/1/260</span>
             </div>
             <a
-              href="tel:+251912221993"
+              href="tel:+251911204016"
               className="text-xs text-cyan-300 font-semibold flex items-center gap-1"
             >
               <PhoneCall className="w-3 h-3" />
