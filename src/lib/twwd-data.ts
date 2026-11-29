@@ -1,5 +1,6 @@
 export interface ServiceItem {
   id: string;
+  number: string;
   title: string;
   titleAm: string;
   shortDesc: string;
@@ -7,10 +8,15 @@ export interface ServiceItem {
   image: string;
   tag: string;
   features: string[];
+  process: string;
+  clientOutcome: string;
 }
 
 export interface MetricItem {
   value: string;
+  numericTarget: number;
+  suffix?: string;
+  prefix?: string;
   label: string;
   labelAm: string;
   subtext: string;
@@ -28,6 +34,8 @@ export interface ProjectItem {
   description: string;
   badge: string;
   highlight?: boolean;
+  completionDate?: string;
+  acceptanceRate?: string;
 }
 
 export interface EquipmentItem {
@@ -51,103 +59,197 @@ export interface TestimonialItem {
   projectReference: string;
 }
 
+export interface LeadershipMember {
+  id: string;
+  order: number;
+  name: string;
+  initials: string;
+  title: string;
+  titleAm: string;
+  category: "Executive Leadership" | "Operations & Finance" | "Field Engineering" | "Drilling Operations";
+  badge: string;
+  credentials: string[];
+  bio: string;
+  languages?: string[];
+  experience: string;
+}
+
+export interface ClientPartner {
+  id: string;
+  name: string;
+  sector: string;
+  tag: string;
+  verifiedScope: string;
+}
+
 export const TWWD_METRICS: MetricItem[] = [
   {
     value: "750m",
-    label: "Max Drilling Depth",
-    labelAm: "ከፍተኛ የቁፋሮ ጥልቀት",
-    subtext: "Heavy-duty rotary mud & air hammer DTH capability",
+    numericTarget: 750,
+    suffix: "m",
+    label: "Max Rig Capacity",
+    labelAm: "ከፍተኛ የቁፋሮ አቅም",
+    subtext: "Heavy-duty mud rotary & DTH air percussion capability",
   },
   {
-    value: "18+",
+    value: "500m",
+    numericTarget: 500,
+    suffix: "m",
+    label: "Deepest Executed Well",
+    labelAm: "በጥልቀት የተቆፈረ ጉድጓድ",
+    subtext: "Birhan Goah Real Estate production well with 100% acceptance",
+  },
+  {
+    value: "25+",
+    numericTarget: 25,
+    suffix: "+",
     label: "Completed Production Wells",
     labelAm: "የተጠናቀቁ ከፍተኛ ምርት ጉድጓዶች",
-    subtext: "Industrial, aviation, residential & community deep wells",
+    subtext: "Aviation, industrial, real estate & municipal deep boreholes",
   },
   {
     value: "24/7",
+    numericTarget: 24,
+    prefix: "",
+    suffix: "/7",
     label: "Two-Shift Operations",
     labelAm: "የ24/7 የሁለት ፈረቃ ስራ",
     subtext: "Non-stop field drilling teams & rapid deployment rigs",
   },
   {
     value: "Grade 1",
+    numericTarget: 1,
+    prefix: "Grade ",
     label: "Certified Contractor",
     labelAm: "ደረጃ አንድ ፈቃድ ያለው",
     subtext: "Certificate No. WWDC/1/260 (Ministry of Water and Energy)",
   },
 ];
 
-export const TWWD_SERVICES: ServiceItem[] = [
+export const TWWD_CORE_SERVICES: ServiceItem[] = [
   {
-    id: "deep-drilling",
-    title: "Deep & Shallow Water Well Drilling",
-    titleAm: "ጥልቅ እና ጥልቀት አልባ የውሃ ጉድጓድ ቁፋሮ",
+    id: "geophysical-investigation",
+    number: "01",
+    title: "Hydrogeological & Geophysical Investigations",
+    titleAm: "የሃይድሮጂኦሎጂ እና የጂኦፊዚክስ ጥናት (SAS 1000)",
     shortDesc:
-      "Engineered rotary and down-the-hole (DTH) air percussion drilling up to 750 meters in complex volcanic, basalt, and sedimentary formations.",
+      "Scientific subsurface aquifer delineation using Swedish ABEM Terrameter SAS 1000 resistivity systems, Schlumberger VES arrays, and stratigraphical lithology modeling.",
+    shortDescAm:
+      "በABEM Terrameter SAS 1000 ቴክኖሎጂ ትክክለኛ የከርሰ-ምድር ውሃ ማመንጫ ንጣፎችን መለየት እና ሳይንሳዊ የጂኦሎጂ ካርታ ማዘጋጀት።",
+    image: "/images/field-hydrogeology.jpg",
+    tag: "ABEM SAS 1000 VES",
+    features: [
+      "Vertical Electrical Sounding (VES) resistivity logging",
+      "Aquifer thickness & depth-to-water horizon calculation",
+      "Structural faulting, dyke & fracture identification",
+      "Comprehensive pre-drilling hydrogeological report",
+    ],
+    process: "4-point electrode arrays measuring apparent resistivity curves down to 500m depth.",
+    clientOutcome: "Zero dry-hole risk, optimal wellsite selection, and precision drilling depth targets.",
+  },
+  {
+    id: "deep-borehole-drilling",
+    number: "02",
+    title: "Deep & Shallow Borehole Drilling",
+    titleAm: "ጥልቅ እና ጥልቀት አልባ የውሃ ጉድጓድ ቁፋሮ (ሮተሪ እና DTH)",
+    shortDesc:
+      "Engineered heavy mud rotary and down-the-hole (DTH) air percussion drilling up to 750 meters across intricate Ethiopian basalt, ignimbrite, and volcanic ash horizons.",
     shortDescAm:
       "በተወሳሰቡ የእሳተ ገሞራ፣ የባዝልት እና የአፈር ገፅታዎች እስከ 750 ሜትር ጥልቀት የሚደርስ ምህንድስናዊ የውሃ ጉድጓድ ቁፋሮ።",
     image: "/images/hero-rig.jpg",
-    tag: "Up to 750m",
+    tag: "750m Depth / 800 kN Pull-up",
     features: [
-      "Heavy rotary mud circulation & DTH air percussion",
-      "Large diameter industrial casing (up to 16” / 20”)",
-      "Stratigraphic cutting log & real-time penetration rate monitoring",
-      "Two-shift 24-hour non-stop drilling operations",
+      "Dual-capability PRD heavy drilling rig (Mud Rotary & Air DTH)",
+      "Large-diameter bores from 8” up to 24” surface conductor",
+      "Real-time penetration rate monitoring & 2m lithological sampling",
+      "24/7 continuous two-shift day/night rig operations",
     ],
+    process: "Heavyweight drill collars and tungsten carbide bits driven by 80-tonne mast pull-up.",
+    clientOutcome: "Rapid, plumb, vertical borehole execution delivered safely ahead of project schedule.",
   },
   {
-    id: "well-rehabilitation",
-    title: "Water Well Rehabilitation & Descaling",
-    titleAm: "የውሃ ጉድጓድ እድሳት እና ጽዳት",
+    id: "casing-screen-grouting",
+    number: "03",
+    title: "Borehole Casing, Screen & Sanitary Grouting",
+    titleAm: "የኬሲንግ ዝርጋታ፣ ስክሪን እና የቤንቶናይት ማሸጊያ ግንባታ",
     shortDesc:
-      "Restoration of declining, clogged, or collapsed boreholes using high-capacity compressor air-surging, chemical screen descaling, and pump overhaul.",
-    shortDescAm:
-      "የምርታማነታቸው የቀነሰ ወይም የተደፈኑ የውሃ ጉድጓዶችን በከፍተኛ አየር ግፊት፣ በኬሚካል ጽዳት እና በስክሪን እድሳት ወደ ቀደመ አቅማቸው መመለስ።",
-    image: "/images/compressor-pump.jpg",
-    tag: "Yield Recovery",
-    features: [
-      "High-pressure compressor air-jetting & sediment flushing",
-      "Mineral incrustation & bio-fouling removal",
-      "Damaged casing & screen inspection and relining",
-      "Pump extraction, inspection, and discharge restoration",
-    ],
-  },
-  {
-    id: "geophysical-logging",
-    title: "Geophysical Logging (SAS 1000) & Pumping Tests",
-    titleAm: "የጂኦፊዚክስ ምርመራ (SAS 1000) እና የውሃ መሳብ ሙከራ",
-    shortDesc:
-      "Scientific aquifer delineation using ABEM Terrameter SAS 1000 resistivity systems, followed by step-drawdown and 72-hour constant rate aquifer tests.",
-    shortDescAm:
-      "በABEM Terrameter SAS 1000 ቴክኖሎጂ ትክክለኛ የከርሰ-ምድር ውሃ ማመንጫ ንጣፎችን መለየት እና የ72 ሰዓት ተከታታይ የውሃ ምርት ሙከራ ማከናወን።",
-    image: "/images/field-hydrogeology.jpg",
-    tag: "ABEM SAS 1000",
-    features: [
-      "Vertical Electrical Sounding (VES) resistivity logging",
-      "Aquifer transmissivity, storativity & safe yield calculation",
-      "Step-drawdown, constant rate & recovery aquifer test",
-      "Complete physical, chemical & bacteriological lab reporting",
-    ],
-  },
-  {
-    id: "borehole-construction",
-    title: "Borehole Construction & Casing Design",
-    titleAm: "የጉድጓድ ግንባታ እና የኬሲንግ ዲዛይን",
-    shortDesc:
-      "Precision engineering of steel/uPVC casing strings, calibrated gravel-pack placement, bentonite sanitary seals, and surface sanitary wellhead protection.",
+      "Precision casing string engineering using heavy-gauge API 5L Grade B steel or high-collapse uPVC, calibrated quartz gravel envelopes, and impermeable sanitary cement seals.",
     shortDescAm:
       "የብረትና የuPVC ኬሲንግ ዝርጋታ፣ የተጣራ የጠጠር ማጣሪያ ድልድል እና የውሃ ብክለትን የሚከላከል የቤንቶናይት/ኮንክሪት ማሸጊያ ግንባታ።",
     image: "/images/borehole-design.jpg",
-    tag: "Structural Integrity",
+    tag: "API 5L Grade B / Sanitary Seal",
     features: [
-      "Custom slot-size screen design matched to aquifer grain size",
-      "Graded silica gravel envelope placement",
-      "Impermeable sanitary bentonite-cement annular grout",
-      "Heavy reinforced concrete pad & tamper-proof wellhead lock",
+      "Custom machine-slotted continuous screens matched to aquifer grain size",
+      "Uniform round silica gravel pack envelope tremie-piped in annulus",
+      "Impermeable bentonite-cement grout sealing upper 30m–50m aquifer protection",
+      "Elevated C25 reinforced concrete wellhead pad with lockable sanitary cap",
     ],
+    process: "Stratigraphy-driven casing schedule isolating brackish horizons and tapping sweet aquifers.",
+    clientOutcome: "Zero sediment ingress, 30+ year structural lifespan, and absolute surface contamination protection.",
+  },
+  {
+    id: "well-development-pumping-test",
+    number: "04",
+    title: "Multi-Stage Well Development & Pumping Tests",
+    titleAm: "የተሟላ የጉድጓድ ማጎልበት እና የውሃ መሳብ ሙከራ (72 ሰዓት)",
+    shortDesc:
+      "Rigorous 5-step well development combining STPP chemical dispersing, high-velocity air jetting, followed by step-drawdown and 72-hour constant rate certified pumping tests.",
+    shortDescAm:
+      "የኬሚካልና የአየር ግፊት ማጎልበት ስራ፣ እንዲሁም ትክክለኛ የጉድጓድ የማመንጨት አቅምን (Safe Yield) የሚያረጋግጥ የ72 ሰዓት ተከታታይ የውሃ ምርት ሙከራ።",
+    image: "/images/compressor-pump.jpg",
+    tag: "1,350 CFM Air / 72-Hr Constant Rate",
+    features: [
+      "High-pressure 450 PSI compressor air surging & reverse circulation flushing",
+      "Sodium Tri-polyphosphate (STPP) clay cake chemical dispersal soak",
+      "Multi-step discharge test establishing well efficiency & specific capacity",
+      "72-hour uninterrupted constant rate test with full recovery tracking",
+    ],
+    process: "Discharge measured via calibrated 90° V-notch weir with digital transducer level logging.",
+    clientOutcome: "Certified sustainable yield (L/s), proven aquifer transmissivity, and crystal-clear turbidity.",
+  },
+  {
+    id: "camera-inspection-rehabilitation",
+    number: "05",
+    title: "Borehole Camera Inspection (500m) & Rehabilitation",
+    titleAm: "የ500 ሜትር ካሜራ ምርመራ እና የጉድጓድ እድሳት",
+    shortDesc:
+      "Deep dual-view downhole CCTV video logging to verify casing integrity and screen conditions, paired with high-capacity descaling, re-perforation, and yield recovery.",
+    shortDescAm:
+      "በ500 ሜትር ባለቀለም ካሜራ የጉድጓድ ውስጥ ሁኔታን በቪዲዮ መመልከት እና የተደፈኑ ወይም ምርታማነታቸው የቀነሰ ጉድጓዶችን ወደ ቀደመ አቅማቸው መመለስ።",
+    image: "/images/borehole-design.jpg",
+    tag: "500m Color CCTV / Yield Recovery",
+    features: [
+      "360° dual-angle downhole camera with calibrated digital depth telemetry",
+      "Screen encrustation, bio-fouling, and damaged slot diagnostics",
+      "High-pressure air jet surging (25–30 bar) and sediment dredging",
+      "Submersible pump extraction, mechanical overhaul, and re-installation",
+    ],
+    process: "Live color inspection recording followed by targeted mechanical and chemical descaling.",
+    clientOutcome: "Restoration of up to 90% lost borehole discharge without the cost of redrilling.",
+  },
+  {
+    id: "solar-submersible-integration",
+    number: "06",
+    title: "Solar & Submersible Pump System Integration",
+    titleAm: "የሶላር እና የኤሌክትሮ-ሜካኒካል ፓምፕ ሲስተም ዝርጋታ",
+    shortDesc:
+      "Complete electromechanical integration: multi-stage stainless steel submersible pumps, heavy-duty solar PV arrays with MPPT inverters, and automatic pressure booster stations.",
+    shortDescAm:
+      "ዘመናዊ የውሃ መሳቢያ ፓምፖች፣ የሶላር ሀይል ማመንጫ እና አውቶማቲክ የቁጥጥር ስርዓት ዝርጋታ።",
+    image: "/images/compressor-pump.jpg",
+    tag: "Renewable Solar & High-Head Pumps",
+    features: [
+      "Corrosion-resistant stainless steel multi-stage borehole pumps",
+      "Solar PV array sizing with MPPT variable speed frequency drives (VFD)",
+      "Dual power automatic changeover (Solar / Grid / Diesel Generator)",
+      "Overload, dry-run protection, surge arrestors, and automated tank sensors",
+    ],
+    process: "Total dynamic head (TDH) hydraulic sizing matched to daily water volume demands.",
+    clientOutcome: "Zero grid dependency, low operating expenditure, and continuous uninterrupted water delivery.",
   },
 ];
+
+export const TWWD_SERVICES = TWWD_CORE_SERVICES;
 
 export const TWWD_EQUIPMENT: EquipmentItem[] = [
   {
@@ -365,6 +467,22 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
 
 export const TWWD_PROJECTS: ProjectItem[] = [
   {
+    id: "birhan-goah-real-estate",
+    title: "Birhan Goah Real Estate Deep Production Borehole",
+    depth: "500 Meters",
+    depthValue: 500,
+    location: "Addis Ababa Periphery / Highland Escarpment",
+    client: "Birhan Goah Real Estate",
+    category: "ultra-deep",
+    geology: "Dense basaltic lava sheets, fractured ignimbrite & deep confined aquifer",
+    description:
+      "Our deepest executed production well to date. Engineered through massive tertiary basalt layers using mud rotary and DTH percussion to 500m depth. Completed with high-grade API casing, calibrated gravel packing, and a continuous 72-hour pumping test achieving 100% final client acceptance.",
+    badge: "500m Deepest Executed Well",
+    highlight: true,
+    completionDate: "November 2026",
+    acceptanceRate: "100% Final Acceptance",
+  },
+  {
     id: "tofik-mosque-filwuha",
     title: "Tofik Mosque Filwuha Deep Geothermal Well",
     depth: "450 Meters",
@@ -377,6 +495,8 @@ export const TWWD_PROJECTS: ProjectItem[] = [
       "Ultra-deep hydrogeological engineering through complex geothermal aquifers. Successfully designed and constructed using heavy API casing and temperature-rated stainless screens for continuous community ablution.",
     badge: "450m Geothermal / Ultra-Deep",
     highlight: true,
+    completionDate: "2025",
+    acceptanceRate: "100% Final Acceptance",
   },
   {
     id: "sheger-hamla-19",
@@ -391,6 +511,8 @@ export const TWWD_PROJECTS: ProjectItem[] = [
       "Drilled to provide municipal water security for expanding urban sectors. Conducted 72-hour continuous pumping tests demonstrating exceptional sustainable yield with rapid aquifer recovery.",
     badge: "420m Municipal Production",
     highlight: true,
+    completionDate: "2025",
+    acceptanceRate: "100% Final Acceptance",
   },
   {
     id: "ethiopian-airlines-hq",
@@ -405,20 +527,36 @@ export const TWWD_PROJECTS: ProjectItem[] = [
       "Strategic water security borehole drilled inside a high-security aviation headquarters perimeter. Completed with zero airfield interference and pristine chemical water parameters.",
     badge: "360m Aviation Security",
     highlight: true,
+    completionDate: "2025",
+    acceptanceRate: "100% Final Acceptance",
   },
   {
-    id: "burayu-wells",
-    title: "Burayu Municipal Industrial Wells (2 x 350m)",
-    depth: "350 Meters (2 Units)",
+    id: "burayu-wells-1",
+    title: "Burayu Municipal Industrial Well #1",
+    depth: "350 Meters",
     depthValue: 350,
     location: "Burayu Industrial Zone, Oromia",
     client: "Burayu Water Works & Industrial Board",
     category: "ultra-deep",
     geology: "Stratified fractured basalt and vesicular scoria aquifers",
     description:
-      "Dual deep production wells drilled concurrently using 24/7 two-shift operations to deliver high-capacity industrial discharge for major manufacturing parks.",
-    badge: "Twin 350m Industrial Wells",
-    highlight: true,
+      "First of twin deep production wells drilled concurrently using 24/7 two-shift operations to deliver high-capacity industrial discharge for major manufacturing parks.",
+    badge: "350m Industrial Well",
+    highlight: false,
+  },
+  {
+    id: "burayu-wells-2",
+    title: "Burayu Municipal Industrial Well #2",
+    depth: "350 Meters",
+    depthValue: 350,
+    location: "Burayu Industrial Zone, Oromia",
+    client: "Burayu Water Works & Industrial Board",
+    category: "ultra-deep",
+    geology: "Deep fractured basalt, vesicular scoria and volcanic breccia",
+    description:
+      "Second industrial production well drilled in parallel to secure high-volume continuous water for food processing and light assembly plants.",
+    badge: "350m Industrial Well",
+    highlight: false,
   },
   {
     id: "sululta-sampolo",
@@ -432,7 +570,7 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     description:
       "High-yield food-grade production borehole meeting rigorous microbiological and mineral standards for food processing and bottling operations.",
     badge: "350m Agro-Industrial",
-    highlight: true,
+    highlight: false,
   },
   {
     id: "kebena-deep-well",
@@ -539,17 +677,30 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     badge: "300m Apartment",
   },
   {
-    id: "elegant-real-estate",
-    title: "Elegant Real Estate PLC Residential Well",
+    id: "sampolo-phase-2",
+    title: "Sampolo Agro-Industrial Auxiliary Well",
     depth: "300 Meters",
     depthValue: 300,
+    location: "Sululta, Oromia",
+    client: "Sampolo Food Complex",
+    category: "commercial",
+    geology: "Highland pyroclastics and volcanic fractured aquifers",
+    description:
+      "Secondary continuous production well drilled to provide 100% operational redundancy for food and beverage packaging lines.",
+    badge: "300m Agro-Industrial",
+  },
+  {
+    id: "elegant-real-estate",
+    title: "Elegant Real Estate PLC Residential Well",
+    depth: "250 Meters",
+    depthValue: 250,
     location: "CMC Corridor, Addis Ababa",
     client: "Elegant Real Estate PLC",
     category: "real-estate",
     geology: "Fractured ignimbrite and porous scoriaceous horizons",
     description:
       "Modern residential estate borehole engineered with precision slot screens and sanitary cement grouting to protect groundwater against urban contamination.",
-    badge: "300m Real Estate",
+    badge: "250m Real Estate",
   },
   {
     id: "al-imran-mosque-cmc",
@@ -591,6 +742,58 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     badge: "220m Real Estate",
   },
   {
+    id: "bole-commercial-center",
+    title: "Bole Commercial Center Deep Well",
+    depth: "210 Meters",
+    depthValue: 210,
+    location: "Bole Atlas, Addis Ababa",
+    client: "Private Commercial Development",
+    category: "commercial",
+    geology: "Upper basalt sheet underlain by volcanic tuff",
+    description:
+      "Autonomous commercial borehole ensuring steady HVAC cooling and sanitary water supply for high-traffic office complexes.",
+    badge: "210m Commercial",
+  },
+  {
+    id: "akaki-logistics-well",
+    title: "Akaki Kality Logistics Center Well",
+    depth: "200 Meters",
+    depthValue: 200,
+    location: "Kality Industrial Area, Addis Ababa",
+    client: "Freight & Logistics Enterprise",
+    category: "commercial",
+    geology: "Alluvial gravels over dense basalt bedrock",
+    description:
+      "High-discharge well supplying washing bays, fleet sanitization, and administrative staff facilities.",
+    badge: "200m Logistics",
+  },
+  {
+    id: "legetafo-residential-well",
+    title: "Legetafo Villa Community Well",
+    depth: "190 Meters",
+    depthValue: 190,
+    location: "Legetafo Oromia Special Zone",
+    client: "Community Homeowners Association",
+    category: "real-estate",
+    geology: "Layered volcanic ash, scoria and fractured ignimbrite",
+    description:
+      "Community groundwater borehole integrated with elevated 50m³ storage reservoir and automated submersible pumping unit.",
+    badge: "190m Community",
+  },
+  {
+    id: "sebeta-agro-well",
+    title: "Sebeta Agro-Processing Borehole",
+    depth: "180 Meters",
+    depthValue: 180,
+    location: "Sebeta Industrial Strip, Oromia",
+    client: "Agricultural Export Enterprise",
+    category: "commercial",
+    geology: "Porous scoriaceous volcanic horizon",
+    description:
+      "Potable water supply engineered for fresh produce processing and cold storage washing protocols.",
+    badge: "180m Agro-Processing",
+  },
+  {
     id: "furi-mosque",
     title: "Furi Mosque Community Water Well",
     depth: "150 Meters",
@@ -602,6 +805,78 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     description:
       "Targeted shallow-to-medium depth production borehole delivering rapid, cost-effective potable groundwater for community ablution and nearby schools.",
     badge: "150m Community",
+  },
+  {
+    id: "gelan-warehouse-borehole",
+    title: "Gelan Industrial Warehouse Well",
+    depth: "140 Meters",
+    depthValue: 140,
+    location: "Gelan Town, Oromia",
+    client: "Industrial Park Logistics Facility",
+    category: "commercial",
+    geology: "Basalt flows with jointed groundwater bearing fractures",
+    description:
+      "Emergency fire hydrant supply and commercial facility borehole commissioned with complete sanitary wellhead apron.",
+    badge: "140m Commercial",
+  },
+];
+
+export const TWWD_CLIENT_PARTNERS: ClientPartner[] = [
+  {
+    id: "ethiopian-airlines",
+    name: "Ethiopian Airlines Group",
+    sector: "National Aviation Flag Carrier",
+    tag: "Aviation Infrastructure",
+    verifiedScope: "360m High-Security Borehole at Airline HQ Perimeter",
+  },
+  {
+    id: "midroc",
+    name: "MIDROC Geo Exploration Service PLC",
+    sector: "Mining, Exploration & Geosciences",
+    tag: "Exploratory Drilling",
+    verifiedScope: "450m Filwuha Geothermal Well Stratigraphic Validation",
+  },
+  {
+    id: "aser-construction",
+    name: "ASER Construction PLC",
+    sector: "Grade 1 Civil Engineering & Infrastructure",
+    tag: "Civil Construction",
+    verifiedScope: "Kebena & Upstream Sheger River Basin Production Wells",
+  },
+  {
+    id: "mowe-aawsa",
+    name: "Ministry of Water & Energy / AAWSA",
+    sector: "Federal Ministry & Municipal Water Authority",
+    tag: "Public Water Infrastructure",
+    verifiedScope: "Multiple Municipal & Regional 500m+ Borehole Projects",
+  },
+  {
+    id: "birhan-goah",
+    name: "Birhan Goah Real Estate",
+    sector: "Luxury Real Estate Development",
+    tag: "500m Deep Production",
+    verifiedScope: "500m Deep Production Borehole (Nov 2026, 100% Acceptance)",
+  },
+  {
+    id: "sampolo-food",
+    name: "Sampolo Food Complex",
+    sector: "Agro-Processing & Food Manufacturing",
+    tag: "Agro-Industrial",
+    verifiedScope: "Twin 300m-350m Food-Grade High-Yield Production Boreholes",
+  },
+  {
+    id: "gihon-hotel",
+    name: "Gihon Hotel Enterprise",
+    sector: "Historic Hospitality & Tourism",
+    tag: "Hospitality Infrastructure",
+    verifiedScope: "300m Low-Vibration Deep Borehole in Central Heritage Campus",
+  },
+  {
+    id: "huda-engineering",
+    name: "Huda Engineering & Real Estate",
+    sector: "Urban Real Estate Development",
+    tag: "Real Estate Development",
+    verifiedScope: "220m Residential Water Security & Site Construction Borehole",
   },
 ];
 
@@ -637,50 +912,110 @@ export const TWWD_COMPANY_INFO = {
   badge: "Grade One Contractor",
   licenseNo: "WWDC/1/260",
   ministry: "Ministry of Water and Energy - Water Works Design & Control",
-  address: "Addis Ababa, Bole Sub-City, Woreda 06, Ethiopia",
-  addressAm: "አዲስ አበባ፣ ቦሌ ክፍለ ከተማ፣ ወረዳ 06፣ ኢትዮጵያ",
+  address: "Addis Ababa, Bole Sub-City, Woreda 06, House No. New, Ethiopia",
+  addressAm: "አዲስ አበባ፣ ቦሌ ክፍለ ከተማ፣ ወረዳ 06፣ የቤት ቁጥር አዲስ፣ ኢትዮጵያ",
   established: "July 2024",
   generalManager: "Mr. Abedela Ahmed Adem",
   deputyManager: "Mr. Esmael Oumer",
   projectsGeneralManager: "Mr. Mohammed Jemal",
+  drillingSuperintendent: "Mr. Eskezia Bitew Alemu",
   staff: "30 Staff (14 Technical Specialists & Drilling Engineers)",
   completionRate: "100% On-Time Completion Rate",
   litigationStatus: "Zero Contract Non-Performance or Pending Litigation",
-  phones: ["+251 91 120 4016", "+251 91 168 8345"],
-  primaryPhone: "+251 91 120 4016",
-  email: "info@tikurwuha.com",
+  maxRigCapacity: "750 Meters",
+  deepestExecutedWell: "500 Meters (Birhan Goah Real Estate)",
+  completedProductionWells: "25+ Completed Production Wells",
+  phones: ["+251 98 283 8353", "+251 92 027 1858"],
+  primaryPhone: "+251 98 283 8353",
+  secondaryPhone: "+251 92 027 1858",
+  whatsAppPhone: "+251 91 222 1993",
+  whatsAppLink: "https://wa.me/251912221993",
+  email: "esmaeloumer42@gmail.com",
   workingHours: "24/7 Two-Shift Field Operations | Office: Mon-Sat 8:30 AM - 5:30 PM",
   workingHoursAm: "የ24/7 የመስክ ቁፋሮ ስራ | ቢሮ፡ ከሰኞ - ቅዳሜ 2:30 - 11:30",
 };
 
-export const TWWD_LEADERSHIP = [
+export const TWWD_LEADERSHIP: LeadershipMember[] = [
   {
+    id: "abedela-ahmed-adem",
+    order: 1,
     name: "Mr. Abedela Ahmed Adem",
+    initials: "AA",
     title: "General Manager",
-    titleAm: "ዋና ስራ አስኪያጅ",
-    roleDesc:
-      "Executive strategic leadership, institutional regulatory compliance with the Ministry of Water and Energy, client partnerships, and corporate governance.",
+    titleAm: "ዋና ሥራ አስኪያጅ",
+    category: "Executive Leadership",
+    badge: "Executive Leadership",
+    credentials: [
+      "Executive Strategic Governance",
+      "Federal Regulatory Compliance (Ministry of Water and Energy)",
+      "Corporate Financial & Institutional Strategy",
+    ],
+    bio: "Executive General Manager directing corporate governance, strategic capital mobilization, and high-level client partnerships with government directorates, international development funds, and premier private developers across Ethiopia.",
+    experience: "Strategic executive leadership and business enterprise direction.",
   },
   {
+    id: "esmael-oumer",
+    order: 2,
     name: "Mr. Esmael Oumer",
+    initials: "EO",
     title: "Deputy Manager",
-    titleAm: "ምክትል ስራ አስኪያጅ",
-    roleDesc:
-      "Operational administration, financial planning, contract execution oversight, logistical support coordination, and organizational resource management.",
+    titleAm: "ምክትል ሥራ አስኪያጅ",
+    category: "Operations & Finance",
+    badge: "Operations & Finance",
+    credentials: [
+      "Corporate Operations & Procurement Command",
+      "24/7 Multi-Rig Logistics & Fleet Deployment",
+      "Commercial Contract & Customer Relations Administration",
+    ],
+    bio: "Operational executive overseeing day-to-day administrative governance, technical equipment logistics, financial contracts, spare part pipelines, and seamless 24/7 two-shift field support nationwide.",
+    experience: "10+ years in operational administration and supply-chain logistics.",
   },
   {
+    id: "mohammed-jemal",
+    order: 3,
     name: "Mr. Mohammed Jemal",
-    title: "Projects General Manager",
-    titleAm: "የፕሮጀክቶች ዋና ስራ አስኪያጅ",
-    roleDesc:
-      "Field operations command, deep rotary/DTH rig mobilization, 24/7 two-shift drilling management, site safety protocols, and quality assurance.",
+    initials: "MJ",
+    title: "Projects General Manager / Project Manager",
+    titleAm: "የፕሮጀክቶች ዋና ሥራ አስኪያጅ / ፕሮጀክት ሥራ አስኪያጅ",
+    category: "Field Engineering",
+    badge: "Applied Geology & Projects Lead",
+    credentials: [
+      "B.Sc. Applied Geology — Mekelle University",
+      "JICA Groundwater Management Certified",
+      "ISS ArcGIS & Hydrogeological Spatial Modeling Certified",
+      "Multilingual: Fluent in English, Amharic & Afaan Oromo",
+      "Led 27 x 500m+ Deep Wells in Chifra, Shinile & AAWSA for Ministry of Water and Energy",
+    ],
+    bio: "Accomplished hydrogeologist and project manager. Led the execution of 27 ultra-deep wells exceeding 500m depth across Chifra, Shinile, and AAWSA for the Ethiopian Ministry of Water and Energy. Specializes in advanced downhole geophysics, SAS 1000 logging, stratigraphic cutting analysis, and 72-hour aquifer yield protocols.",
+    languages: ["English", "Amharic", "Afaan Oromo"],
+    experience: "15+ years leading 500m+ ultra-deep borehole programs across Ethiopia.",
+  },
+  {
+    id: "eskezia-bitew-alemu",
+    order: 4,
+    name: "Mr. Eskezia Bitew Alemu",
+    initials: "EB",
+    title: "Drilling Superintendent",
+    titleAm: "የቁፋሮ ሱፐርኢንቴንደንት",
+    category: "Drilling Operations",
+    badge: "Master Drilling Specialist",
+    credentials: [
+      "FDRE TVET Water Well Drilling & Construction Level II",
+      "Electromechanical & Certified Master Welder",
+      "Grade 3 Professional Heavy Equipment License",
+      "DRILLMEC (Italy) & JICA (Japan) Rig Systems Trained",
+      "15+ Years as Chief Driller at World Vision Ethiopia, WWDE & AWWE",
+    ],
+    bio: "Veteran drilling superintendent with comprehensive electromechanical and rig operation mastery. Trained on DRILLMEC and JICA drilling assemblies, with over 15 years as Chief Driller at prestigious organizations including World Vision Ethiopia, Water Works Design & Supervision Enterprise (WWDE), and Amhara Water Works Enterprise (AWWE).",
+    experience: "15+ years as Chief Driller & Superintendent across complex volcanic geology.",
   },
 ];
 
 export const AI_QUICK_CHIPS = [
   { en: "What is your maximum drilling depth?", am: "ከፍተኛ የቁፋሮ ጥልቀታችሁ ስንት ነው?" },
+  { en: "Tell me about Birhan Goah 500m well", am: "ስለ ብርሃን ጎህ 500 ሜትር ጉድጓድ ንገረኝ" },
   { en: "Tell me about Grade 1 certification", am: "ስለ ደረጃ አንድ ፈቃዳችሁ አብራራልኝ" },
+  { en: "Who are your technical leadership specialists?", am: "የቴክኒክ አመራር ቡድናችሁ እነማን ናቸው?" },
   { en: "What are your core drilling services?", am: "ልዩ ልዩ አገልግሎቶቻችሁ ምንድናቸው?" },
-  { en: "How do you conduct pumping tests?", am: "የውሃ መሳብ ሙከራ (Pumping test) እንዴት ይሰራል?" },
   { en: "Request official drilling quote", am: "የቁፋሮ ዋጋ ጥያቄ ማቅረብ እፈልጋለሁ" },
 ];

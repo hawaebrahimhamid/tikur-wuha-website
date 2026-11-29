@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import SafeImage from "@/components/SafeImage";
 import { TWWD_EQUIPMENT, EquipmentItem } from "@/lib/twwd-data";
+import { cardHoverElevation } from "@/components/MotionPrimitives";
 import {
   Wrench,
   Gauge,
@@ -114,7 +115,7 @@ export default function EquipmentPage() {
           {filteredEquipment.map((item, idx) => (
             <div
               key={item.id}
-              className="bg-white rounded-3xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl hover:border-cyan-500/40 transition-all flex flex-col justify-between group"
+              className={`bg-white rounded-3xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 flex flex-col justify-between group ${cardHoverElevation}`}
             >
               <div>
                 {/* Image Slot with Safe Fallback */}

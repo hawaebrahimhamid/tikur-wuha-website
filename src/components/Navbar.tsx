@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
+import { TWWD_COMPANY_INFO } from "@/lib/twwd-data";
 import { MessageSquareText, Menu, X, PhoneCall, ShieldCheck } from "lucide-react";
 
 interface NavbarProps {
@@ -35,16 +36,18 @@ export default function Navbar({ onOpenAI }: NavbarProps) {
     if (onOpenAI) {
       onOpenAI();
     } else {
+      window.dispatchEvent(new CustomEvent("twwd:open-ai"));
       window.dispatchEvent(new CustomEvent("open-twwd-ai"));
     }
   };
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${isScrolled
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        isScrolled
           ? "bg-[#0A1F38]/95 backdrop-blur-md shadow-lg shadow-[#0A1F38]/20 border-b border-[#0E7490]/30 py-3"
           : "bg-gradient-to-b from-[#0A1F38]/90 via-[#0A1F38]/70 to-transparent py-4 sm:py-5"
-        }`}
+      }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
@@ -61,10 +64,11 @@ export default function Navbar({ onOpenAI }: NavbarProps) {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`px-3 py-2 text-sm font-semibold rounded-md transition-colors ${isActive
+                  className={`px-3 py-2 text-sm font-semibold rounded-md transition-colors ${
+                    isActive
                       ? "text-cyan-300 bg-white/10 shadow-sm"
                       : "text-slate-200 hover:text-white hover:bg-white/5"
-                    }`}
+                  }`}
                 >
                   {link.name}
                 </Link>
@@ -75,11 +79,11 @@ export default function Navbar({ onOpenAI }: NavbarProps) {
           {/* Right Action Buttons */}
           <div className="hidden lg:flex items-center space-x-3">
             <a
-              href="tel:+251911204016"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white rounded-lg border border-slate-700 hover:border-cyan-500/60 bg-[#0A1F38]/60 transition-colors"
+              href={`tel:${TWWD_COMPANY_INFO.primaryPhone.replace(/\s+/g, "")}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white rounded-lg border border-slate-700 hover:border-cyan-500/60 bg-[#0A1F38]/60 transition-colors font-mono"
             >
               <PhoneCall className="w-3.5 h-3.5 text-[#D97706]" />
-              <span>+251 91 120 4016</span>
+              <span>{TWWD_COMPANY_INFO.primaryPhone}</span>
             </a>
 
             <button
@@ -122,11 +126,11 @@ export default function Navbar({ onOpenAI }: NavbarProps) {
               <span>Grade One Certified: WWDC/1/260</span>
             </div>
             <a
-              href="tel:+251911204016"
-              className="text-xs text-cyan-300 font-semibold flex items-center gap-1"
+              href={`tel:${TWWD_COMPANY_INFO.primaryPhone.replace(/\s+/g, "")}`}
+              className="text-xs text-cyan-300 font-semibold flex items-center gap-1 font-mono"
             >
               <PhoneCall className="w-3 h-3" />
-              Call Office
+              {TWWD_COMPANY_INFO.primaryPhone}
             </a>
           </div>
 
@@ -137,10 +141,11 @@ export default function Navbar({ onOpenAI }: NavbarProps) {
                 key={link.name}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`block px-3 py-2.5 rounded-md text-base font-semibold ${isActive
+                className={`block px-3 py-2.5 rounded-md text-base font-semibold ${
+                  isActive
                     ? "text-cyan-300 bg-white/10 font-bold"
                     : "text-slate-200 hover:text-white hover:bg-white/5"
-                  }`}
+                }`}
               >
                 {link.name}
               </Link>

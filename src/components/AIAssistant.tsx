@@ -10,7 +10,6 @@ import {
   Sparkles,
   RefreshCw,
   PhoneCall,
-  ChevronDown,
   Minimize2,
   Maximize2,
   Bot,
@@ -42,21 +41,25 @@ export default function AIAssistant() {
         role: "assistant",
         content:
           language === "en"
-            ? `Welcome to TIKUR WUHA Technical AI. I am strictly grounded in verified company hydrogeological data (Grade One Contractor, WWDC/1/260). How can I assist you with deep drilling up to 750m, well rehabilitation, SAS 1000 geophysical logging, or pumping tests today?`
-            : `እንኳን ወደ ጥቁር ውሃ የቴክኒክ AI ረዳት በደህና መጡ! ድርጅታችን በውሃና ኢነርጂ ሚኒስቴር ፈቃድ WWDC/1/260 የተመዘገበ የደረጃ 1 ተቋራጭ ነው። እስከ 750 ሜትር ጥልቀት ስለሚከናወን የውሃ ጉድጓድ ቁፋሮ፣ እድሳት፣ የSAS 1000 ጂኦፊዚክስ እና የውሃ መሳብ ሙከራ ምን ማወቅ ይፈልጋሉ?`,
+            ? `Welcome to TIKUR WUHA Technical AI. I am strictly grounded in verified company hydrogeological engineering data (Grade One Contractor, Cert. WWDC/1/260). How can I assist you with deep drilling up to 750m, our milestone 500m Birhan Goah well, ABEM SAS 1000 logging, 24/7 operations, or official project BOQs today?`
+            : `እንኳን ወደ ጥቁር ውሃ የቴክኒክ AI ረዳት በደህና መጡ! ድርጅታችን በውሃና ኢነርጂ ሚኒስቴር ፈቃድ WWDC/1/260 የተመዘገበ የደረጃ 1 ተቋራጭ ነው። እስከ 750 ሜትር ጥልቀት ስለሚከናወን የውሃ ጉድጓድ ቁፋሮ፣ ስለ 500 ሜትሩ የብርሃን ጎህ ጉድጓድ፣ ስለ SAS 1000 ጂኦፊዚክስ እና የውሃ መሳብ ሙከራ ምን ማወቅ ይፈልጋሉ?`,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages([greeting]);
     }
   }, [language, messages.length]);
 
-  // Listen to open-twwd-ai custom events from Navbar and Hero buttons
+  // Listen to both 'twwd:open-ai' and 'open-twwd-ai' custom events from Navbar, Hero, and buttons
   useEffect(() => {
     const handleOpen = () => {
       setIsOpen(true);
     };
+    window.addEventListener("twwd:open-ai", handleOpen);
     window.addEventListener("open-twwd-ai", handleOpen);
-    return () => window.removeEventListener("open-twwd-ai", handleOpen);
+    return () => {
+      window.removeEventListener("twwd:open-ai", handleOpen);
+      window.removeEventListener("open-twwd-ai", handleOpen);
+    };
   }, []);
 
   useEffect(() => {
@@ -102,8 +105,8 @@ export default function AIAssistant() {
         content:
           data.reply ||
           (language === "en"
-            ? "I am connected to the TWWD database. For site-specific drilling pricing and formal BOQ, please call +251 91 120 4016."
-            : "ለሳይንሳዊ የቁፋሮ ዋጋ ዝርዝር እባክዎ ዋና ቢሮአችንን በስልክ +251 91 120 4016 ያነጋግሩ።"),
+            ? `I am connected to the TWWD database. For site-specific drilling pricing and formal BOQ, please call ${TWWD_COMPANY_INFO.primaryPhone} or email ${TWWD_COMPANY_INFO.email}.`
+            : `ለሳይንሳዊ የቁፋሮ ዋጋ ዝርዝር እባክዎ ዋና ቢሮአችንን በስልክ ${TWWD_COMPANY_INFO.primaryPhone} ወይም በኢሜይል ${TWWD_COMPANY_INFO.email} ያነጋግሩ።`),
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, botMsg]);
@@ -113,8 +116,8 @@ export default function AIAssistant() {
         role: "assistant",
         content:
           language === "en"
-            ? "Connection to TWWD engineering records is momentarily delayed. Please call our Addis Ababa office directly at +251 91 120 4016 or email info@tikurwuha.com."
-            : "የመረጃ ግንኙነቱ ዘግይቷል። እባክዎ በቀጥታ በስልክ +251 91 120 4016 ወይም በኢሜይል info@tikurwuha.com ያነጋግሩን።",
+            ? `Connection to TWWD engineering records is momentarily delayed. Please call our Addis Ababa office directly at ${TWWD_COMPANY_INFO.primaryPhone} / ${TWWD_COMPANY_INFO.secondaryPhone} or email ${TWWD_COMPANY_INFO.email}.`
+            : `የመረጃ ግንኙነቱ ዘግይቷል። እባክዎ በቀጥታ በስልክ ${TWWD_COMPANY_INFO.primaryPhone} / ${TWWD_COMPANY_INFO.secondaryPhone} ወይም በኢሜይል ${TWWD_COMPANY_INFO.email} ያነጋግሩን።`,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -136,8 +139,8 @@ export default function AIAssistant() {
       role: "assistant",
       content:
         nextLang === "am"
-          ? "ቋንቋ ወደ አማርኛ ተቀይሯል። ስለ ቁፋሮ ጥልቀት፣ ፈቃድ፣ ማሽኖች ወይም ስራዎቻችን ማንኛውንም ጥያቄ ማቅረብ ይችላሉ።"
-          : "Language switched to English. You can inquire about our 750m drilling capacity, Grade One accreditation, or flagship projects.",
+          ? "ቋንቋ ወደ አማርኛ ተቀይሯል። ስለ 750ሜ የቁፋሮ አቅም፣ ስለ 500ሜ የብርሃን ጎህ ጉድጓድ፣ ፈቃድ፣ ማሽኖች ወይም ስራዎቻችን ማንኛውንም ጥያቄ ማቅረብ ይችላሉ።"
+          : "Language switched to English. You can inquire about our 750m drilling capacity, 500m Birhan Goah project, Grade One accreditation, or technical leadership.",
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
     setMessages((prev) => [...prev, switchNotice]);
@@ -147,19 +150,19 @@ export default function AIAssistant() {
     <>
       {/* Floating Trigger Button (Bottom-Right) */}
       {!isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 bg-[#0A1F38] text-white px-3 py-2 rounded-xl text-xs font-semibold shadow-xl border border-cyan-500/30 animate-in fade-in slide-in-from-right-4">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <div className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 bg-[#0A1F38] text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-2xl border border-cyan-500/30 animate-in fade-in slide-in-from-right-4">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
             <span>Ask TWWD AI (EN / አማርኛ)</span>
           </div>
 
           <button
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0E7490] to-[#0A1F38] text-white shadow-2xl shadow-cyan-950/60 border-2 border-cyan-400/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-cyan-500/30"
+            className="group relative flex items-center justify-center w-14 h-14 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-br from-[#0E7490] to-[#0A1F38] text-white shadow-2xl shadow-cyan-950/60 border-2 border-cyan-400/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-cyan-500/30"
             aria-label="Open TWWD AI Technical Assistant"
           >
             <div className="relative">
-              <MessageSquareText className="w-7 h-7 sm:w-8 sm:h-8 text-cyan-200 group-hover:rotate-6 transition-transform" />
+              <MessageSquareText className="w-7 h-7 text-cyan-200 group-hover:rotate-6 transition-transform" />
               <Sparkles className="w-3.5 h-3.5 text-amber-300 absolute -top-1 -right-1 animate-pulse" />
             </div>
             <span className="sr-only">Open TWWD AI</span>
@@ -239,11 +242,11 @@ export default function AIAssistant() {
                 : "ትክክለኛ የተረጋገጠ መረጃ • የደፈና ዋጋ አይሰጥም"}
             </span>
             <a
-              href="tel:+251911204016"
+              href={`tel:${TWWD_COMPANY_INFO.primaryPhone.replace(/\s+/g, "")}`}
               className="text-amber-400 font-bold hover:underline flex items-center gap-1 flex-shrink-0 ml-2"
             >
               <PhoneCall className="w-3 h-3" />
-              Office
+              {TWWD_COMPANY_INFO.primaryPhone}
             </a>
           </div>
 
@@ -338,8 +341,8 @@ export default function AIAssistant() {
               onChange={(e) => setInput(e.target.value)}
               placeholder={
                 language === "en"
-                  ? "Ask about 750m depth, Grade 1 status, wells..."
-                  : "ስለ 750ሜ ቁፋሮ፣ ደረጃ 1 ፈቃድ፣ ስራዎች ይጠይቁ..."
+                  ? "Ask about 750m depth, Birhan Goah 500m, Grade 1, leadership..."
+                  : "ስለ 750ሜ ቁፋሮ፣ 500ሜ የብርሃን ጎህ፣ ደረጃ 1 ፈቃድ፣ አመራሮች..."
               }
               disabled={loading}
               className="flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-[#0A1F38] placeholder-slate-400 outline-none transition-all"

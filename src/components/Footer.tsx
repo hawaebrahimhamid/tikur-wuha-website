@@ -110,23 +110,27 @@ export default function Footer() {
             <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
               <li className="flex items-start gap-2">
                 <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>Deep Water Well Drilling (up to 750m)</span>
+                <span>Deep Water Well Drilling (up to 750m capacity)</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>Well Rehabilitation & Screen Descaling</span>
+                <span>Milestone 500m Production Well (Birhan Goah)</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>ABEM SAS 1000 Geophysical Logging</span>
+                <span>Well Rehabilitation & 500m Camera Inspection</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>72-Hour Constant Rate Pumping Tests</span>
+                <span>ABEM SAS 1000 Geophysical VES Logging</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>Casing String & Sanitary Seal Design</span>
+                <span>72-Hour Constant Rate Aquifer Pumping Tests</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-cyan-400 mt-1 font-bold">•</span>
+                <span>API 5L Casing Strings & Sanitary Annular Grout</span>
               </li>
             </ul>
           </div>
@@ -159,9 +163,22 @@ export default function Footer() {
                 <Mail className="w-4 h-4 text-[#D97706] flex-shrink-0" />
                 <a
                   href={`mailto:${TWWD_COMPANY_INFO.email}`}
-                  className="text-slate-200 hover:text-cyan-300 transition-colors text-xs sm:text-sm"
+                  className="text-slate-200 hover:text-cyan-300 transition-colors text-xs sm:text-sm font-mono"
                 >
                   {TWWD_COMPANY_INFO.email}
+                </a>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[10px] font-bold">
+                  W
+                </span>
+                <a
+                  href={TWWD_COMPANY_INFO.whatsAppLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-emerald-400 hover:text-emerald-300 transition-colors text-xs sm:text-sm font-mono font-semibold"
+                >
+                  WhatsApp: {TWWD_COMPANY_INFO.whatsAppPhone}
                 </a>
               </div>
               <div className="flex items-start gap-3 pt-1">
