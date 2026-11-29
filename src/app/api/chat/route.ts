@@ -145,7 +145,7 @@ function generateGroundedResponse(userQuery: string, language: "en" | "am"): str
         "2. አቶ እስማኤል ዑመር (Mr. Esmael Oumer) — ምክትል ሥራ አስኪያጅ (Deputy Manager)\n" +
         "   የስራ ማስኬጃ አስተዳደር፣ የሎጅስቲክስና የማሽኖች ድጋፍ ቁጥጥር፣ ውሎች እና የፋይናንስ አስተዳደር።\n\n" +
         "3. አቶ መሀመድ ጀማል (Mr. Mohammed Jemal) — የፕሮጀክቶች ዋና ሥራ አስኪያጅ / ፕሮጀክት ሥራ አስኪያጅ (Projects General Manager / Project Manager)\n" +
-        "   በመቀሌ ዩኒቨርሲቲ በአፕላይድ ጂኦሎጂ ቢ.ኤስ.ሲ (B.Sc.) የተመረቁ፤ በጃይካ (JICA) የከርሰ-ምድር ውሃ አስተዳደር እና በISS ArcGIS የሰለጠኑ፤ እንግሊዝኛ፣ አማርኛና አፋን ኦሮሞ አቀላጥፈው የሚናገሩ፤ ለውሃና ኢነርጂ ሚኒስቴር በጭፍራ፣ ሽኒሌ እና AAWSA ከ27 በላይ የ500+ ሜትር ጥልቅ ጉድጓዶችን የመሩ ከፍተኛ ሃይድሮጂኦሎጂስት።\n\n" +
+        "   ከ20 ዓመታት በላይ በሙያው ያገለገሉ ከፍተኛ ባለሙያ፤ በመቀሌ ዩኒቨርሲቲ በአፕላይድ ጂኦሎጂ ቢ.ኤስ.ሲ (B.Sc.) የተመረቁ፤ በጃይካ (JICA) የከርሰ-ምድር ውሃ አስተዳደር እና በISS ArcGIS የሰለጠኑ፤ እንግሊዝኛ፣ አማርኛና አፋን ኦሮሞ አቀላጥፈው የሚናገሩ፤ ለውሃና ኢነርጂ ሚኒስቴር በጭፍራ፣ ሽኒሌ እና AAWSA ከ27 በላይ የ500+ ሜትር ጥልቅ ጉድጓዶችን የመሩ ከፍተኛ ሃይድሮጂኦሎጂስት።\n\n" +
         "4. አቶ እስክዚያ ቢተው አለሙ (Mr. Eskezia Bitew Alemu) — የቁፋሮ ሱፐርኢንቴንደንት (Drilling Superintendent)\n" +
         "   በFDRE TVET በውሃ ጉድጓድ ቁፋሮና ግንባታ Level II፣ በኤሌክትሮ-ሜካኒካልና ብየዳ ብቁ የሆኑ፤ በጣሊያኑ DRILLMEC እና በጃይካ (JICA) የሰለጠኑ፤ በWorld Vision Ethiopia፣ በውሃ ስራዎች ድርጅት (WWDE) እና በአማራ ውሃ ስራዎች (AWWE) ከ15 ዓመታት በላይ በዋና ቁፋሮ ባለሙያነት (Chief Driller) ያገለገሉ ባለሙያ ናቸው።"
       );
@@ -157,7 +157,7 @@ function generateGroundedResponse(userQuery: string, language: "en" | "am"): str
       "2. Mr. Esmael Oumer — Deputy Manager (ምክትል ሥራ አስኪያጅ)\n" +
       "   Operational logistics, procurement, multi-rig dispatch management, contract administration, and 24/7 technical field support.\n\n" +
       "3. Mr. Mohammed Jemal — Projects General Manager / Project Manager\n" +
-      "   B.Sc. Applied Geology (Mekelle University); JICA Groundwater Management & ISS ArcGIS certified; multilingual in English, Amharic & Afaan Oromo. Led the execution of 27 x 500m+ ultra-deep wells in Chifra, Shinile, and AAWSA for the Ministry of Water and Energy.\n\n" +
+      "   20+ years of professional experience in applied geology and drilling project management; B.Sc. Applied Geology (Mekelle University); JICA Groundwater Management & ISS ArcGIS certified; multilingual in English, Amharic & Afaan Oromo. Led the execution of 27 x 500m+ ultra-deep wells in Chifra, Shinile, and AAWSA for the Ministry of Water and Energy.\n\n" +
       "4. Mr. Eskezia Bitew Alemu — Drilling Superintendent\n" +
       "   FDRE TVET Water Well Drilling & Construction Level II, Electromechanical & Certified Welder, Grade 3 License. DRILLMEC (Italy) & JICA (Japan) trained with 15+ years as Chief Driller at World Vision Ethiopia, WWDE, and AWWE."
     );

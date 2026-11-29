@@ -41,12 +41,48 @@ export interface ProjectItem {
 export interface EquipmentItem {
   id: string;
   name: string;
-  category: "rigs" | "pumps-compressors" | "geophysics" | "fleet-support";
+  category: "drilling-air" | "testing-pumps" | "geophysics-inspection" | "heavy-logistics";
   categoryLabel: string;
   image: string;
   tag: string;
+  ratingBadge: string;
   specs: string[];
   description: string;
+  fieldApplication: string;
+}
+
+export interface PillarItem {
+  id: string;
+  title: string;
+  titleAm: string;
+  subtitle: string;
+  desc: string;
+  tag: string;
+  metric: string;
+  bullets: string[];
+}
+
+export interface VisionMissionValues {
+  vision: {
+    title: string;
+    titleAm: string;
+    statement: string;
+    statementAm: string;
+    points: string[];
+  };
+  mission: {
+    title: string;
+    titleAm: string;
+    statement: string;
+    statementAm: string;
+    points: string[];
+  };
+  values: {
+    title: string;
+    titleAm: string;
+    desc: string;
+    iconKey: string;
+  }[];
 }
 
 export interface TestimonialItem {
@@ -255,10 +291,11 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
   {
     id: "eq-1",
     name: "PRD Indian DTH / Mud Rotary Rig",
-    category: "rigs",
-    categoryLabel: "Drilling Rig & Mud System",
+    category: "drilling-air",
+    categoryLabel: "Drilling & Air",
     image: "/images/hero-rig.jpg",
     tag: "750m Depth / 800 kN Pull-up",
+    ratingBadge: "MAN Engine • 2024 Model",
     specs: [
       "Depth Capacity: Up to 750 meters",
       "Diameter Range: 6” through 24”",
@@ -268,30 +305,36 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Flagship Indian PRD multi-method rig capable of rapid conversion between high-volume direct rotary mud circulation and deep DTH air percussion drilling across basalt and ignimbrite aquifers.",
+    fieldApplication:
+      "Primary ultra-deep production borehole excavation across fractured basalt, volcanic ignimbrite, and interbedded paleosols.",
   },
   {
     id: "eq-2",
     name: "8x10 High-Capacity Mud Pump",
-    category: "rigs",
-    categoryLabel: "Drilling Rig & Mud System",
+    category: "drilling-air",
+    categoryLabel: "Drilling & Air",
     image: "/images/hero-rig.jpg",
     tag: "2,500 L/min @ 60 Bar",
+    ratingBadge: "Duplex/Triplex Heavy Duty",
     specs: [
       "Flow Output: Up to 2,500 Liters / Minute",
       "Maximum Pressure: 60 Bar working pressure",
-      "Type: Double-acting duplex piston pump",
+      "Type: Double-acting duplex/triplex piston pump",
       "Application: Heavy cuttings lifting & borehole stability",
     ],
     description:
       "Heavy industrial mud circulation pump providing continuous high-volume laminar fluid flow for hole cleaning, bentonite wall cake building, and cuttings removal in deep large-diameter bores.",
+    fieldApplication:
+      "Circulates bentonite mud downhole to cool bits, stabilize uncased borehole walls against collapsing, and lift heavy rock cuttings.",
   },
   {
     id: "eq-3",
     name: "Atlas Copco XRV 650 Air Compressor",
-    category: "pumps-compressors",
-    categoryLabel: "Air Compressors & Pumps",
+    category: "drilling-air",
+    categoryLabel: "Drilling & Air",
     image: "/images/compressor-pump.jpg",
     tag: "1,350 CFM / 450 PSI",
+    ratingBadge: "Two-Stage Oil-Injected Screw",
     specs: [
       "Air Delivery: 1,350 CFM (38.2 m³/min)",
       "Discharge Pressure: 450 PSI (31 Bar)",
@@ -300,14 +343,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "High-pressure Atlas Copco screw compressor delivering massive air velocity required for deep DTH percussion hammers, well development surging, and rapid borehole flushing.",
+    fieldApplication:
+      "Drives deep pneumatic hammers in hard igneous basalt and powers continuous air-surging during stepped well development.",
   },
   {
     id: "eq-4",
     name: "PRAKASH Submersible Test Pumps (2 Units)",
-    category: "pumps-compressors",
-    categoryLabel: "Air Compressors & Pumps",
+    category: "testing-pumps",
+    categoryLabel: "Testing & Submersible Pumps",
     image: "/images/compressor-pump.jpg",
     tag: "120 m³/hr @ 150m Head",
+    ratingBadge: "80 kW (107 HP) • Stainless",
     specs: [
       "Quantity: 2 Identical Production Units",
       "Discharge Rate: Up to 120 m³/hr",
@@ -317,14 +363,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Heavy-duty stainless multistage test pumps equipped to handle corrosive and high-temperature geothermal aquifers during 72-hour continuous pumping test protocols.",
+    fieldApplication:
+      "Step-drawdown and 72-hour constant rate aquifer tests in high-yield industrial, municipal, and thermal groundwater reservoirs.",
   },
   {
     id: "eq-5",
     name: "ZL250QJ180-150 Submersible Test Pumps (2 Units)",
-    category: "pumps-compressors",
-    categoryLabel: "Air Compressors & Pumps",
+    category: "testing-pumps",
+    categoryLabel: "Testing & Submersible Pumps",
     image: "/images/compressor-pump.jpg",
     tag: "80 m³/hr @ 150m Head",
+    ratingBadge: "65 kW (87 HP) • High-Temp",
     specs: [
       "Quantity: 2 Identical Production Units",
       "Discharge Rate: 80 m³/hr",
@@ -334,14 +383,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Deep-well submersible pumping assemblies dedicated to step-drawdown, constant-rate, and recovery aquifer testing in municipal and industrial production boreholes.",
+    fieldApplication:
+      "Precise hydraulic drawdown testing and safe sustainable yield determination across residential and commercial boreholes.",
   },
   {
     id: "eq-6",
     name: "Cummins NTAA855-G7 Diesel Generator",
-    category: "fleet-support",
-    categoryLabel: "Fleet & Support",
+    category: "heavy-logistics",
+    categoryLabel: "Heavy Logistics",
     image: "/images/hero-rig.jpg",
     tag: "240 kW Prime Power",
+    ratingBadge: "380V/400V 3-Phase • 300 kVA",
     specs: [
       "Prime Output: 240 kW / 300 kVA",
       "Engine: Cummins Turbocharged NTAA855-G7",
@@ -350,14 +402,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Rugged skid-mounted prime power station supplying dependable 3-phase electricity for round-the-clock two-shift drilling operations, night floodlighting, and heavy pump testing.",
+    fieldApplication:
+      "Provides independent, continuous electricity for high-power submersible test pumps and 24/7 rotating night shift site operations.",
   },
   {
     id: "eq-7",
     name: "SAS 1000 Well Geophysical Logging System",
-    category: "geophysics",
+    category: "geophysics-inspection",
     categoryLabel: "Geophysics & Inspection",
     image: "/images/field-hydrogeology.jpg",
     tag: "Resistivity, SP & Natural Gamma",
+    ratingBadge: "ABEM Swedish Digital Precision",
     specs: [
       "System: ABEM Terrameter SAS 1000 Digital",
       "Modes: Apparent Resistivity, SP, Natural Gamma",
@@ -366,14 +421,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Swedish-engineered digital geophysical logging system used for pre-drilling VES surveys and downhole electric/gamma logging to precisely position casing screens opposite water-bearing zones.",
+    fieldApplication:
+      "Pinpoints exact freshwater fracture horizons, differentiates porous scoria from impermeable clay, and validates screen slot schedules.",
   },
   {
     id: "eq-8",
     name: "Color Borehole Video Camera",
-    category: "geophysics",
+    category: "geophysics-inspection",
     categoryLabel: "Geophysics & Inspection",
     image: "/images/borehole-design.jpg",
     tag: "500m Depth / Live Dual-View",
+    ratingBadge: "HD 360° Optical Dual-View",
     specs: [
       "Depth Rating: 500 Meters Calibrated Cable",
       "Optics: High-Definition 360° Dual-View (Down & Side)",
@@ -382,14 +440,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Deep borehole visual inspection camera for post-drilling casing integrity verification, screen slot checking, lithology wall viewing, and well rehabilitation diagnostics.",
+    fieldApplication:
+      "Verifies slotted screen position, inspects casing verticality and welds, and diagnoses mineral encrustation inside old boreholes.",
   },
   {
     id: "eq-9",
     name: "Mud Engineering, pH/EC & 450m Deep Meter Kits",
-    category: "geophysics",
+    category: "geophysics-inspection",
     categoryLabel: "Geophysics & Inspection",
     image: "/images/field-hydrogeology.jpg",
     tag: "Real-Time Mud & Water Quality",
+    ratingBadge: "API RP 13B Standard Compliant",
     specs: [
       "Water Level Indicator: 450m Sounder with audio-visual signal",
       "Mud Control: Marsh Funnel Viscometer & Mud Balance",
@@ -398,14 +459,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Comprehensive field chemical and physical testing instrument suite for continuous monitoring of drilling mud viscosity/density and aquifer water quality parameters.",
+    fieldApplication:
+      "Real-time monitoring of bentonite drilling fluid weight/viscosity to prevent borehole collapse, plus static and pumping water level telemetry.",
   },
   {
     id: "eq-10",
     name: "Steel V-Notch Weir & 400m Sample Boxes",
-    category: "pumps-compressors",
-    categoryLabel: "Air Compressors & Pumps",
+    category: "testing-pumps",
+    categoryLabel: "Testing & Submersible Pumps",
     image: "/images/borehole-design.jpg",
     tag: ">150 L/s Weir / Lithology Boxes",
+    ratingBadge: "ISO Flow Calibrated 90°",
     specs: [
       "Flow Capacity: Calibrated 90° V-notch weir >150 L/s",
       "Baffle System: Internal wave suppression baffles",
@@ -414,14 +478,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Precision flow measurement weir tank for accurate step and constant-rate discharge testing, paired with standardized drill cuttings archive trays for geological logging.",
+    fieldApplication:
+      "Accurate continuous hydraulic discharge logging (L/s) during pumping tests, and physical 2m stratigraphic sample archiving.",
   },
   {
     id: "eq-11",
     name: "Drilling Bits (22”–8”) & Drill Collars",
-    category: "rigs",
-    categoryLabel: "Drilling Rig & Mud System",
+    category: "drilling-air",
+    categoryLabel: "Drilling & Air",
     image: "/images/hero-rig.jpg",
     tag: "15 Bit Units / 8” & 6” Collars",
+    ratingBadge: "Tungsten Carbide TCI & DTH",
     specs: [
       "Bit Inventory: 15 Units ranging 8” to 22” diameter",
       "Bit Types: Tungsten carbide insert (TCI) tricone & DTH button bits",
@@ -430,14 +497,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Complete inventory of high-grade rock roller tricone bits and DTH percussion bits designed for hard volcanic basalt, paired with heavy drill collars for straight borehole trajectory.",
+    fieldApplication:
+      "Provides continuous penetration across tough igneous basalt sheets while heavy collars maintain rigorous vertical borehole alignment.",
   },
   {
     id: "eq-12",
     name: "Sino Crane Truck (15 Ton) & Support Truck (16 m³)",
-    category: "fleet-support",
-    categoryLabel: "Fleet & Support",
+    category: "heavy-logistics",
+    categoryLabel: "Heavy Logistics",
     image: "/images/hero-rig.jpg",
     tag: "15 Ton Boom / 16 m³ Cargo",
+    ratingBadge: "6x4 Heavy-Duty Carrier",
     specs: [
       "Crane Capacity: 15-Ton hydraulic telescoping boom",
       "Support Bed: 16 m³ heavy cargo flatbed",
@@ -446,14 +516,17 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Heavy logistical support truck equipped with an integrated 15-ton telescoping hydraulic crane for safely handling heavy API casing strings, drill pipes, and test pump installations.",
+    fieldApplication:
+      "Safe mechanical hoisting and lowering of 16-inch API steel casing strings, high-capacity test pump assemblies, and heavy drill stems.",
   },
   {
     id: "eq-13",
     name: "Water Trucks (4 x 25,000 L) & 4WD Field Pickup",
-    category: "fleet-support",
-    categoryLabel: "Fleet & Support",
+    category: "heavy-logistics",
+    categoryLabel: "Heavy Logistics",
     image: "/images/hero-rig.jpg",
     tag: "100,000 L Total Water Logistics",
+    ratingBadge: "Fleet of 4 Heavy Tankers",
     specs: [
       "Water Tankers: 4 Units x 25,000 Liters (100,000 L fleet capacity)",
       "Pumping: High-volume self-priming auxiliary transfer pumps",
@@ -462,6 +535,8 @@ export const TWWD_EQUIPMENT: EquipmentItem[] = [
     ],
     description:
       "Dedicated high-capacity water hauling fleet ensuring uninterrupted supply for continuous mud rotary drilling, bentonite hydration, and rapid crew transit across remote Ethiopian terrains.",
+    fieldApplication:
+      "Maintains uninterrupted water circulation for rotary mud drilling and bentonite hydration even in arid, remote highland terrain.",
   },
 ];
 
@@ -935,6 +1010,120 @@ export const TWWD_COMPANY_INFO = {
   workingHoursAm: "የ24/7 የመስክ ቁፋሮ ስራ | ቢሮ፡ ከሰኞ - ቅዳሜ 2:30 - 11:30",
 };
 
+export const TWWD_VISION_MISSION_VALUES: VisionMissionValues = {
+  vision: {
+    title: "Corporate Vision",
+    titleAm: "የድርጅቱ ራዕይ",
+    statement:
+      "To be East Africa's most technically disciplined and trusted Grade One groundwater engineering contractor, pioneering sustainable ultra-deep aquifer exploration, hydrogeological precision, and long-term water sovereignty.",
+    statementAm:
+      "በምስራቅ አፍሪካ ቀዳሚ፣ አስተማማኝ እና በሳይንሳዊ ምህንድስና የላቀ የደረጃ አንድ የከርሰ-ምድር ውሃ ቁፋሮ እና መሰረተ-ልማት ተቋራጭ መሆን።",
+    points: [
+      "Benchmark standard for 750m ultra-deep drilling in volcanic rock",
+      "Pioneering digital SAS 1000 logging and zero dry-hole engineering",
+      "Catalyzing water security for national infrastructure, industries & communities",
+    ],
+  },
+  mission: {
+    title: "Corporate Mission",
+    titleAm: "የድርጅቱ ተልዕኮ",
+    statement:
+      "To engineer and construct world-class production water boreholes utilizing heavy-duty drilling technology, stringent international casing standards, and continuous 24/7 operational rigor, while safeguarding environmental aquifers for future generations.",
+    statementAm:
+      "ዘመናዊ የቁፋሮ ቴክኖሎጂን፣ ጥብቅ ዓለም አቀፍ የምህንድስና መመሪያዎችን እና የ24/7 ተከታታይ የስራ ትጋትን በማስተባበር ጥራት ያላቸው ጥልቅ የውሃ ጉድጓዶችን መገንባት።",
+    points: [
+      "Deliver 100% on-time project completion with certified pumping yields",
+      "Deploy self-sufficient two-shift field camps across all Ethiopian terrains",
+      "Ensure API/AWWA certified casing strings and sanitary annular grouting",
+    ],
+  },
+  values: [
+    {
+      title: "Hydrogeological Rigor",
+      titleAm: "ሳይንሳዊ ምህንድስናዊ ቁጥጥር",
+      desc: "Every well is engineered based on empirical SAS 1000 resistivity, 2-meter lithology logging, and certified step-drawdown pumping test curves.",
+      iconKey: "Compass",
+    },
+    {
+      title: "24/7 Operational Continuity",
+      titleAm: "የ24/7 ተከታታይ የስራ ትጋት",
+      desc: "Rotating 12-hour day and night technical shifts ensure non-stop borehole advancement, mud conditioning, and accelerated project commissioning.",
+      iconKey: "Clock",
+    },
+    {
+      title: "Integrity & Contractual Trust",
+      titleAm: "ታማኝነት እና ግልፅነት",
+      desc: "Zero litigation record, transparent site-specific BOQs, and certified final handover with complete geophysical and chemical documentation.",
+      iconKey: "ShieldCheck",
+    },
+    {
+      title: "Aquifer Stewardship & HSE",
+      titleAm: "የአካባቢ ጥበቃ እና ደህንነት",
+      desc: "Strict zero-incident HSE protocols, impermeable bentonite-cement sanitary grouting to protect surface water, and food-grade development chemistries.",
+      iconKey: "Droplets",
+    },
+  ],
+};
+
+export const TWWD_PILLARS: PillarItem[] = [
+  {
+    id: "two-shift-execution",
+    title: "24/7 Two-Shift Execution",
+    titleAm: "የ24/7 የሁለት ፈረቃ ስራ",
+    subtitle: "Continuous Non-Stop Day & Night Advancement",
+    desc: "Rotational 12-hour certified technical crews maintain uninterrupted drilling mud circulation, steady penetration, and borehole stability, cutting project timelines by up to 45%.",
+    tag: "Time Efficiency",
+    metric: "24/7 Active Rig Crews",
+    bullets: [
+      "12-hour rotating technical shifts with on-site accommodation camps",
+      "Continuous mud conditioning to prevent borehole wall swelling",
+      "Accelerated drilling progress safely delivered ahead of schedule",
+    ],
+  },
+  {
+    id: "modern-owned-fleet",
+    title: "Modern 750m Owned Fleet",
+    titleAm: "ዘመናዊ የ750 ሜትር የራስ ማሽኖች",
+    subtitle: "Heavy-Duty Indian PRD Rig & Support Fleet",
+    desc: "100% company-owned mechanical assets: Indian PRD multi-method rig (750m capacity, 800 kN mast pull-up), 1,350 CFM compressor, 100,000L water tankers, and 240 kW prime power.",
+    tag: "Asset Independence",
+    metric: "750m Rig Depth Rating",
+    bullets: [
+      "Heavy-duty MAN diesel engine with 80-tonne mast pull-up power",
+      "Dedicated 100,000-liter water tanker fleet ensuring continuous mud supply",
+      "Skid-mounted 240 kW Cummins generator for autonomous field power",
+    ],
+  },
+  {
+    id: "hydrogeological-rigor",
+    title: "API / ISO / AWWA Rigor",
+    titleAm: "ዓለም አቀፍ የምህንድስና ደረጃዎች",
+    subtitle: "Swedish ABEM Geophysics & Stratigraphic Precision",
+    desc: "Scientific wellsite delineation with ABEM Terrameter SAS 1000, 2-meter physical cutting preservation, API 5L Grade B steel casing, and 72-hour constant rate aquifer tests.",
+    tag: "Engineering Standard",
+    metric: "100% Specification Adherence",
+    bullets: [
+      "Schlumberger VES resistivity logging and fracture zone mapping",
+      "API 5L Grade B steel casing and continuous slot machine screens",
+      "72-hour uninterrupted constant rate pumping test protocols",
+    ],
+  },
+  {
+    id: "hse-sanitary-protection",
+    title: "Zero-Incident HSE & Sanitary Protection",
+    titleAm: "የአካባቢ ደህንነት እና የንፅህና ማሸጊያ",
+    subtitle: "Impermeable Annular Grouting & Wellhead C25 Aprons",
+    desc: "Zero lost-time injuries, strict personal protective equipment (PPE), bentonite-cement sanitary seals preventing urban surface water contamination, and lockable tamper-proof wellheads.",
+    tag: "Environmental Safety",
+    metric: "Zero Litigation / Zero Non-Performance",
+    bullets: [
+      "Impermeable bentonite-cement grout pumped in upper 30m–50m annular space",
+      "Elevated C25 reinforced concrete wellhead pad with master padlock cap",
+      "Zero environmental contamination and strict zero-harm safety record",
+    ],
+  },
+];
+
 export const TWWD_LEADERSHIP: LeadershipMember[] = [
   {
     id: "abedela-ahmed-adem",
@@ -980,15 +1169,16 @@ export const TWWD_LEADERSHIP: LeadershipMember[] = [
     category: "Field Engineering",
     badge: "Applied Geology & Projects Lead",
     credentials: [
+      "20+ Years Professional Applied Geology & Drilling Project Management Experience",
       "B.Sc. Applied Geology — Mekelle University",
       "JICA Groundwater Management Certified",
       "ISS ArcGIS & Hydrogeological Spatial Modeling Certified",
       "Multilingual: Fluent in English, Amharic & Afaan Oromo",
       "Led 27 x 500m+ Deep Wells in Chifra, Shinile & AAWSA for Ministry of Water and Energy",
     ],
-    bio: "Accomplished hydrogeologist and project manager. Led the execution of 27 ultra-deep wells exceeding 500m depth across Chifra, Shinile, and AAWSA for the Ethiopian Ministry of Water and Energy. Specializes in advanced downhole geophysics, SAS 1000 logging, stratigraphic cutting analysis, and 72-hour aquifer yield protocols.",
+    bio: "Accomplished hydrogeologist and project manager with over two decades of technical field leadership. Led the execution of 27 ultra-deep wells exceeding 500m depth across Chifra, Shinile, and AAWSA for the Ethiopian Ministry of Water and Energy. Specializes in advanced downhole geophysics, SAS 1000 logging, stratigraphic cutting analysis, and 72-hour aquifer yield protocols.",
     languages: ["English", "Amharic", "Afaan Oromo"],
-    experience: "15+ years leading 500m+ ultra-deep borehole programs across Ethiopia.",
+    experience: "20+ years of professional experience leading 500m+ ultra-deep borehole programs across Ethiopia.",
   },
   {
     id: "eskezia-bitew-alemu",
