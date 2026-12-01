@@ -1,6 +1,12 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+
+/* =========================================================
+   REVEAL ANIMATION
+   Animates elements smoothly when they enter the viewport.
+========================================================= */
 
 export interface RevealProps {
   children: React.ReactNode;
@@ -28,8 +34,12 @@ export function Reveal({
     const element = ref.current;
     if (!element) return;
 
-    // Fallback for environments where IntersectionObserver might not be available
-    if (typeof IntersectionObserver === "undefined") {
+    // Respect users who prefer reduced motion.
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
       setIsVisible(true);
       return;
     }
@@ -38,6 +48,7 @@ export function Reveal({
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
+
           if (once) {
             observer.unobserve(element);
           }
@@ -52,10 +63,10 @@ export function Reveal({
     );
 
     observer.observe(element);
+
     return () => observer.disconnect();
   }, [threshold, once]);
 
-  // Compute transform offset when hidden (starts 24px down for "up")
   const getHiddenTransform = () => {
     switch (direction) {
       case "up":
@@ -78,18 +89,25 @@ export function Reveal({
       className={className}
       style={{
         opacity: isVisible ? 1 : 0,
-        transform: isVisible ? "translate3d(0, 0, 0)" : getHiddenTransform(),
+        transform: isVisible
+          ? "translate3d(0, 0, 0)"
+          : getHiddenTransform(),
         transitionProperty: "opacity, transform",
         transitionDuration: `${duration}ms`,
         transitionDelay: `${delay}ms`,
         transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
-        willChange: "opacity, transform",
+        willChange: isVisible ? "auto" : "opacity, transform",
       }}
     >
       {children}
     </div>
   );
 }
+
+/* =========================================================
+   ANIMATED COUNTER
+   Counts up smoothly when the element enters the viewport.
+========================================================= */
 
 export interface AnimatedCounterProps {
   target: number;
@@ -114,8 +132,13 @@ export function AnimatedCounter({
     const element = elementRef.current;
     if (!element) return;
 
-    if (typeof IntersectionObserver === "undefined") {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
       setCount(target);
+      setHasStarted(true);
       return;
     }
 
@@ -130,23 +153,40 @@ export function AnimatedCounter({
     );
 
     observer.observe(element);
+
     return () => observer.disconnect();
   }, [hasStarted, target]);
 
   useEffect(() => {
     if (!hasStarted) return;
 
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion || duration <= 0) {
+      setCount(target);
+      return;
+    }
+
     let startTimestamp: number | null = null;
-    let animationFrameId: number;
+    let animationFrameId = 0;
 
     const step = (timestamp: number) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      // Ease-out cubic formula
-      const easedProgress = 1 - Math.pow(1 - progress, 3);
-      const currentVal = Math.round(easedProgress * target);
+      if (startTimestamp === null) {
+        startTimestamp = timestamp;
+      }
 
-      setCount(currentVal);
+      const progress = Math.min(
+        (timestamp - startTimestamp) / duration,
+        1
+      );
+
+      // Ease-out cubic animation.
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+      const currentValue = Math.round(easedProgress * target);
+
+      setCount(currentValue);
 
       if (progress < 1) {
         animationFrameId = requestAnimationFrame(step);
@@ -156,6 +196,7 @@ export function AnimatedCounter({
     };
 
     animationFrameId = requestAnimationFrame(step);
+
     return () => cancelAnimationFrame(animationFrameId);
   }, [hasStarted, target, duration]);
 
@@ -168,6 +209,11 @@ export function AnimatedCounter({
   );
 }
 
+/* =========================================================
+   FLOATING WHATSAPP BUTTON
+   Professional WhatsApp contact button for all pages.
+========================================================= */
+
 export interface FloatingWhatsAppProps {
   phoneNumber?: string;
   whatsappUrl?: string;
@@ -179,61 +225,51 @@ export function FloatingWhatsApp({
   whatsappUrl = "https://wa.me/251912221993",
   className = "",
 }: FloatingWhatsAppProps) {
-  const [showTooltip, setShowTooltip] = useState(false);
+  const message =
+    "Hello TIKUR WUHA Well Drilling team, I would like to inquire about a water well drilling project.";
+
+  const separator = whatsappUrl.includes("?") ? "&" : "?";
+
+  const chatUrl = `${whatsappUrl}${separator}text=${encodeURIComponent(
+    message
+  )}`;
 
   return (
     <div
-      className={`fixed bottom-24 right-6 z-40 flex items-center gap-2 group select-none ${className}`}
-      onMouseEnter={() => setShowTooltip(true)}
-      onMouseLeave={() => setShowTooltip(false)}
+      className={`group fixed bottom-6 right-5 z-50 flex items-center gap-3 sm:bottom-8 sm:right-5 ${className}`}
     >
-      {/* Tooltip Pill */}
-      <div
-        className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A1F38] text-white text-xs font-semibold shadow-xl border border-emerald-500/30 transition-all duration-200 ${
-          showTooltip ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2 pointer-events-none"
-        }`}
-      >
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-        <span>WhatsApp: {phoneNumber}</span>
+      {/* WhatsApp Label */}
+      <div className="hidden sm:flex items-center rounded-xl border border-white/10 bg-[#071526] px-3.5 py-2 text-xs font-semibold text-white shadow-lg">
+        <span className="mr-2 h-2 w-2 rounded-full bg-[#22D3C5]" />
+        <span>WhatsApp</span>
       </div>
 
-      {/* Floating Action Button */}
+      {/* WhatsApp Button */}
       <a
-        href={`${whatsappUrl}?text=${encodeURIComponent(
-          "Hello TIKUR WUHA Well Drilling team, I would like to inquire about a deep water well drilling project."
-        )}`}
+        href={chatUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Chat with TIKUR WUHA on WhatsApp (${phoneNumber})`}
-        className="relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-tr from-[#25D366] to-[#128C7E] text-white shadow-xl shadow-emerald-950/40 border border-emerald-300/40 hover:scale-105 active:scale-95 transition-all duration-300 hover:shadow-emerald-500/30 focus:outline-none focus:ring-4 focus:ring-emerald-400/40"
+        aria-label={`Contact TIKUR WUHA on WhatsApp at ${phoneNumber}`}
+        className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-[#128C7E] text-white shadow-lg shadow-[#071526]/30 transition-all duration-300 hover:-translate-y-1 hover:bg-[#0F766E] hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-[#22D3C5]/40 active:scale-95"
       >
         <svg
-          viewBox="0 0 24 24"
-          width="24"
-          height="24"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-6 h-6 fill-current text-white group-hover:scale-110 transition-transform"
+          viewBox="0 0 32 32"
+          className="h-7 w-7"
+          fill="currentColor"
+          aria-hidden="true"
         >
-          <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
-          <path
-            d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"
-            fill="none"
-          />
+          <path d="M16.01 3C8.84 3 3.01 8.82 3.01 15.98c0 2.29.6 4.53 1.74 6.5L3 29l6.69-1.72a12.96 12.96 0 0 0 6.32 1.64h.01c7.17 0 13-5.82 13-12.98A12.9 12.9 0 0 0 25.21 6.8 12.9 12.9 0 0 0 16.01 3Zm0 23.72h-.01c-1.91 0-3.79-.52-5.42-1.51l-.39-.23-3.97 1.02 1.06-3.87-.25-.4a10.73 10.73 0 0 1-1.65-5.75c0-5.89 4.8-10.68 10.7-10.68 2.85 0 5.53 1.11 7.55 3.13a10.62 10.62 0 0 1 3.13 7.55c0 5.89-4.8 10.68-10.75 10.68Zm5.87-8c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.59-.95-.84-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.57-.08-.16-.73-1.76-1-2.41-.26-.63-.53-.54-.73-.55l-.62-.01c-.21 0-.57.08-.87.4-.3.32-1.14 1.11-1.14 2.7s1.17 3.13 1.33 3.35c.16.21 2.3 3.51 5.58 4.92.78.34 1.39.55 1.86.7.78.25 1.49.22 2.05.13.63-.09 1.9-.78 2.17-1.54.27-.76.27-1.41.19-1.54-.08-.13-.29-.21-.62-.37Z" />
         </svg>
 
-        {/* Pulsing indicator */}
-        <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white" />
-        </span>
+        <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#22D3C5]" />
       </a>
     </div>
   );
 }
+
+/* =========================================================
+   SHARED CARD HOVER EFFECT
+========================================================= */
 
 export const cardHoverElevation =
   "transition-all duration-300 hover:-translate-y-1.5 hover:scale-[1.01] hover:shadow-xl";

@@ -1,9 +1,11 @@
+
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
 import { TWWD_COMPANY_INFO } from "@/lib/twwd-data";
+
 import {
   MapPin,
   Phone,
@@ -22,188 +24,247 @@ export default function Footer() {
     setCurrentYear(new Date().getFullYear());
   }, []);
 
+  const navigationLinks = [
+    { name: "Home", href: "/" },
+    { name: "About Us", href: "/about" },
+    { name: "Drilling Equipment", href: "/equipment" },
+    { name: "Flagship Projects", href: "/projects" },
+    { name: "Contact Us", href: "/contact" },
+  ];
+
+  const services = [
+    "Water Well Drilling",
+    "Well Rehabilitation",
+    "Hydrogeological Investigation",
+    "Geophysical Logging",
+    "Borehole Camera Inspection",
+    "Pumping Tests & Aquifer Evaluation",
+  ];
+
   return (
-    <footer className="bg-[#0A1F38] text-slate-300 border-t border-[#0E7490]/30 relative overflow-hidden">
-      {/* Decorative Aquifer Flow Lines */}
-      <div className="absolute inset-0 pointer-events-none opacity-5">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <pattern id="footerGrid" width="60" height="60" patternUnits="userSpaceOnUse">
-            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#06B6D4" strokeWidth="1" />
+    <footer className="relative overflow-hidden border-t border-[#22D3C5]/20 bg-[#071526] text-slate-300">
+
+      {/* Subtle background texture */}
+      <div className="pointer-events-none absolute inset-0 opacity-[0.025]">
+        <svg
+          className="h-full w-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <pattern
+            id="footerGrid"
+            width="60"
+            height="60"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 60 0 L 0 0 0 60"
+              fill="none"
+              stroke="#22D3C5"
+              strokeWidth="1"
+            />
           </pattern>
           <rect width="100%" height="100%" fill="url(#footerGrid)" />
         </svg>
       </div>
 
-      {/* Top Strip: 24/7 Operational Dispatch */}
-      <div className="bg-[#071526] border-b border-[#0E7490]/20 py-3.5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
-          <div className="flex items-center gap-2 text-cyan-300 font-medium">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>24/7 Field Operations Active: Two-Shift Rig Crews Dispatched Nationwide</span>
-          </div>
-          <div className="flex items-center gap-4 text-slate-400">
-            <span className="text-amber-400 font-semibold">WWDC/1/260 Grade One</span>
-            <span>Addis Ababa, Ethiopia</span>
-          </div>
-        </div>
-      </div>
+      {/* Main footer */}
+      <div className="relative z-10 mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-14 lg:px-10">
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
-          {/* Column 1: Logo & Company Credential */}
-          <div className="lg:col-span-4 space-y-5">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+
+          {/* Company information */}
+          <div className="space-y-5 lg:col-span-4">
+
             <Logo variant="light" showBadge={true} />
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Grade One Water Well Drilling & Rehabilitation General Contractor licensed under the
-              Ministry of Water and Energy (Certificate No.{" "}
-              <span className="text-amber-400 font-semibold">WWDC/1/260</span>). Engineering
-              high-capacity production boreholes up to 750 meters depth across Ethiopia.
+
+            <p className="max-w-sm text-sm leading-7 text-slate-400">
+              TIKUR WUHA Well Drilling and Related Work PLC is a
+              Grade One contractor providing professional groundwater
+              investigation, water well drilling and rehabilitation
+              services across Ethiopia.
             </p>
 
-            <div className="p-3.5 rounded-xl bg-[#0E7490]/15 border border-[#0E7490]/30 space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                <ShieldCheck className="w-4 h-4 text-[#D97706]" />
-                <span>Verified Federal Contractor</span>
+            {/* Contractor credential */}
+            <div className="flex items-start gap-3 rounded-xl border border-[#22D3C5]/15 bg-[#0F766E]/10 p-4">
+
+              <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#22D3C5]" />
+
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-white">
+                  Licensed Grade One Contractor
+                </p>
+
+                <p className="mt-1 text-xs leading-5 text-slate-400">
+                  Certificate No.{" "}
+                  <span className="font-semibold text-[#C8A96B]">
+                    WWDC/1/260
+                  </span>
+                  {" "}· Ethiopian Construction Authority
+                </p>
               </div>
-              <p className="text-xs text-slate-300">
-                Registered for deep rotary mud drilling, DTH air hammer excavation, geophysical SAS
-                1000 logging, and high-volume yield pumping tests.
-              </p>
+
             </div>
+
           </div>
 
-          {/* Column 2: Quick Navigation */}
-          <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider font-heading flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#06B6D4]" />
-              Navigation
+          {/* Navigation */}
+          <div className="space-y-5 lg:col-span-2">
+
+            <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white">
+              <Layers className="h-4 w-4 text-[#22D3C5]" />
+              Explore
             </h4>
-            <ul className="space-y-2.5 text-sm">
-              {[
-                { name: "Home", href: "/" },
-                { name: "About Us", href: "/about" },
-                { name: "Drilling Equipment", href: "/equipment" },
-                { name: "Flagship Projects", href: "/projects" },
-                { name: "Contact & Quote", href: "/contact" },
-              ].map((item) => (
+
+            <ul className="space-y-3 text-sm">
+              {navigationLinks.map((item) => (
                 <li key={item.name}>
                   <Link
                     href={item.href}
-                    className="text-slate-300 hover:text-cyan-300 transition-colors inline-flex items-center gap-1 group"
+                    className="group inline-flex items-center gap-1.5 text-slate-400 transition-colors hover:text-[#22D3C5]"
                   >
-                    <span className="group-hover:translate-x-1 transition-transform">
+                    <span className="transition-transform duration-300 group-hover:translate-x-1">
                       {item.name}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-cyan-400" />
+
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
                   </Link>
                 </li>
               ))}
             </ul>
+
           </div>
 
-          {/* Column 3: Specialized Services */}
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider font-heading flex items-center gap-2">
-              <Droplets className="w-4 h-4 text-[#06B6D4]" />
-              Core Capabilities
+          {/* Core services */}
+          <div className="space-y-5 lg:col-span-3">
+
+            <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white">
+              <Droplets className="h-4 w-4 text-[#22D3C5]" />
+              Our Expertise
             </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
-              <li className="flex items-start gap-2">
-                <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>Deep Water Well Drilling (up to 750m capacity)</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>Milestone 500m Production Well (Birhan Goah)</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>Well Rehabilitation & 500m Camera Inspection</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>ABEM SAS 1000 Geophysical VES Logging</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>72-Hour Constant Rate Aquifer Pumping Tests</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cyan-400 mt-1 font-bold">•</span>
-                <span>API 5L Casing Strings & Sanitary Annular Grout</span>
-              </li>
+
+            <ul className="space-y-3 text-sm text-slate-400">
+              {services.map((service) => (
+                <li key={service} className="flex items-start gap-2.5">
+                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#22D3C5]" />
+                  <span className="leading-5">{service}</span>
+                </li>
+              ))}
             </ul>
+
           </div>
 
-          {/* Column 4: Contact & Office */}
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider font-heading">
-              Head Office Contact
+          {/* Contact information */}
+          <div className="space-y-5 lg:col-span-3">
+
+            <h4 className="text-sm font-bold uppercase tracking-wider text-white">
+              Get in Touch
             </h4>
-            <div className="space-y-3 text-sm">
+
+            <div className="space-y-4 text-sm">
+
+              {/* Address */}
               <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#D97706] flex-shrink-0 mt-1" />
-                <span className="text-slate-300">{TWWD_COMPANY_INFO.address}</span>
+                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#C8A96B]" />
+
+                <span className="leading-6 text-slate-400">
+                  {TWWD_COMPANY_INFO.address}
+                </span>
               </div>
+
+              {/* Phone numbers */}
               <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#D97706] flex-shrink-0 mt-1" />
-                <div className="flex flex-col text-slate-200 font-mono text-xs sm:text-sm">
+                <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#C8A96B]" />
+
+                <div className="flex flex-col gap-2">
                   {TWWD_COMPANY_INFO.phones.map((phone) => (
                     <a
                       key={phone}
                       href={`tel:${phone.replace(/\s+/g, "")}`}
-                      className="hover:text-cyan-300 transition-colors"
+                      className="text-slate-400 transition-colors hover:text-[#22D3C5]"
                     >
                       {phone}
                     </a>
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-[#D97706] flex-shrink-0" />
+
+              {/* Email */}
+              <div className="flex items-start gap-3">
+                <Mail className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#C8A96B]" />
+
                 <a
                   href={`mailto:${TWWD_COMPANY_INFO.email}`}
-                  className="text-slate-200 hover:text-cyan-300 transition-colors text-xs sm:text-sm font-mono"
+                  className="break-all text-slate-400 transition-colors hover:text-[#22D3C5]"
                 >
                   {TWWD_COMPANY_INFO.email}
                 </a>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[10px] font-bold">
-                  W
+
+              {/* WhatsApp */}
+              <a
+                href={TWWD_COMPANY_INFO.whatsAppLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-3 text-slate-300 transition-colors hover:text-[#22D3C5]"
+              >
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[#22D3C5]/20 bg-[#0F766E]/20 text-[#22D3C5]">
+                  <svg
+                    viewBox="0 0 32 32"
+                    className="h-4 w-4"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M16.01 3C8.84 3 3.01 8.82 3.01 15.98c0 2.29.6 4.53 1.74 6.5L3 29l6.69-1.72a12.96 12.96 0 0 0 6.32 1.64h.01c7.17 0 13-5.82 13-12.98A12.9 12.9 0 0 0 25.21 6.8 12.9 12.9 0 0 0 16.01 3Zm0 23.72h-.01c-1.91 0-3.79-.52-5.42-1.51l-.39-.23-3.97 1.02 1.06-3.87-.25-.4a10.73 10.73 0 0 1-1.65-5.75c0-5.89 4.8-10.68 10.7-10.68 2.85 0 5.53 1.11 7.55 3.13a10.62 10.62 0 0 1 3.13 7.55c0 5.89-4.8 10.68-10.75 10.68Z" />
+                  </svg>
                 </span>
-                <a
-                  href={TWWD_COMPANY_INFO.whatsAppLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-emerald-400 hover:text-emerald-300 transition-colors text-xs sm:text-sm font-mono font-semibold"
-                >
+
+                <span className="text-sm font-semibold">
                   WhatsApp: {TWWD_COMPANY_INFO.whatsAppPhone}
-                </a>
+                </span>
+              </a>
+
+              {/* Working hours */}
+              <div className="flex items-start gap-3 border-t border-white/10 pt-4">
+                <Clock className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#22D3C5]" />
+
+                <span className="text-xs leading-6 text-slate-400">
+                  {TWWD_COMPANY_INFO.workingHours}
+                </span>
               </div>
-              <div className="flex items-start gap-3 pt-1">
-                <Clock className="w-4 h-4 text-cyan-400 flex-shrink-0 mt-1" />
-                <span className="text-xs text-slate-300">{TWWD_COMPANY_INFO.workingHours}</span>
-              </div>
+
             </div>
+
           </div>
+
         </div>
 
-        {/* Bottom Legal & Copyright Bar */}
-        <div className="mt-12 pt-8 border-t border-slate-700/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div>
+        {/* Bottom bar */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-center sm:flex-row sm:text-left">
+
+          <p className="text-xs leading-5 text-slate-500">
             © {currentYear} {TWWD_COMPANY_INFO.name}. All rights reserved.
-          </div>
-          <div className="flex items-center gap-6">
-            <span className="text-slate-400">License: WWDC/1/260</span>
-            <span className="text-slate-600">|</span>
-            <span className="text-slate-400">Grade One General Contractor</span>
-            <span className="text-slate-600">|</span>
-            <Link href="/contact" className="text-cyan-400 hover:text-cyan-300">
-              Get Drilling Quote
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
+
+            <span className="text-slate-500">
+              License: WWDC/1/260
+            </span>
+
+            <span className="hidden text-slate-700 sm:inline">|</span>
+
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-1 font-semibold text-[#22D3C5] transition-colors hover:text-[#C8A96B]"
+            >
+              Request a Drilling Quote
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
+
           </div>
+
         </div>
+
       </div>
     </footer>
   );

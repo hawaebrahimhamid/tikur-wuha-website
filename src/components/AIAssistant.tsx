@@ -149,26 +149,28 @@ export default function AIAssistant() {
   return (
     <>
       {/* Floating Trigger Button (Bottom-Right) */}
-      {!isOpen && (
-        <div className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 bg-[#0A1F38] text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-2xl border border-cyan-500/30 animate-in fade-in slide-in-from-right-4">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span>Ask TWWD AI (EN / አማርኛ)</span>
-          </div>
+{!isOpen && (
+  <div className="fixed bottom-24 right-5 z-40 flex items-center gap-3">
+    {/* AI Assistant Label */}
+    <div className="hidden sm:flex items-center rounded-xl bg-[#0A1F38] px-3.5 py-2 text-xs font-semibold text-white shadow-lg border border-cyan-500/30">
+      <span className="mr-2 h-2 w-2 rounded-full bg-emerald-400" />
+      <span>Ask TWWD AI</span>
+    </div>
 
-          <button
-            onClick={() => setIsOpen(true)}
-            className="group relative flex items-center justify-center w-14 h-14 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-br from-[#0E7490] to-[#0A1F38] text-white shadow-2xl shadow-cyan-950/60 border-2 border-cyan-400/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-cyan-500/30"
-            aria-label="Open TWWD AI Technical Assistant"
-          >
-            <div className="relative">
-              <MessageSquareText className="w-7 h-7 text-cyan-200 group-hover:rotate-6 transition-transform" />
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 absolute -top-1 -right-1 animate-pulse" />
-            </div>
-            <span className="sr-only">Open TWWD AI</span>
-          </button>
-        </div>
-      )}
+    {/* AI Assistant Button */}
+    <button
+      onClick={() => setIsOpen(true)}
+      className="group relative flex items-center justify-center w-14 h-14 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-br from-[#0E7490] to-[#0A1F38] text-white shadow-2xl shadow-cyan-950/60 border-2 border-cyan-400/50 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-cyan-500/30"
+      aria-label="Open TWWD AI Technical Assistant"
+    >
+      <div className="relative">
+        <MessageSquareText className="w-7 h-7 text-cyan-200 group-hover:rotate-6 transition-transform" />
+        <Sparkles className="w-3.5 h-3.5 text-amber-300 absolute -top-1 -right-1 animate-pulse" />
+      </div>
+      <span className="sr-only">Open TWWD AI</span>
+    </button>
+  </div>
+)}
 
       {/* Expandable Chat Drawer */}
       {isOpen && (

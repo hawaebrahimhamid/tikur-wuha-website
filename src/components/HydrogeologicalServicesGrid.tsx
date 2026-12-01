@@ -1,342 +1,344 @@
+
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { Reveal, cardHoverElevation } from "@/components/MotionPrimitives";
 import {
-  Compass,
-  ArrowRight,
-  ChevronRight,
-  ChevronLeft,
-  Sparkles,
+    Compass,
+    ArrowRight,
+    Sparkles,
 } from "@/components/icons";
 
+// Service card data structure
 export interface HydroServiceCard {
-  id: string;
-  number: string;
-  tag: string;
-  title: string;
-  image: string;
-  fallbackImages?: string[];
-  imageAlt: string;
-  summary: string;
-  process: string;
-  outcome: string;
+    id: string;
+    number: string;
+    tag: string;
+    title: string;
+    image: string;
+    fallbackImages?: string[];
+    imageAlt: string;
+    summary: string;
+    focus: string;
 }
 
+// Hydrogeological services
 export const HYDROGEOLOGICAL_SERVICES: HydroServiceCard[] = [
-  {
-    id: "geophysical-logging",
-    number: "01",
-    tag: "SAS 1000 • Geophysics",
-    title: "Hydrogeological & Geophysical Investigations",
-    image: "/images/services/d2-field-site.png",
-    fallbackImages: ["/images/services/d2-field-site.PNG", "/images/field-hydrogeology.jpg"],
-    imageAlt: "Field site mobilization across highland volcanic and quarry terrain",
-    summary:
-      "Aquifer delineation integrating 2m cutting logs, fluid EC/temperature profiling, and ABEM SAS 1000 resistivity, SP, and gamma logs.",
-    process: "2m cutting logs + fluid profiling + SAS 1000 resistivity/SP/gamma.",
-    outcome: "Precise screen placement and minimized dry-hole risk.",
-  },
-  {
-    id: "deep-drilling",
-    number: "02",
-    tag: "Up to 750m • Rotary & DTH",
-    title: "Deep & Shallow Borehole Drilling",
-    image: "/images/services/t5-rig.jpg",
-    fallbackImages: ["/images/services/t5-rig.JPG", "/images/hero-rig.jpg"],
-    imageAlt: "Truck-mounted rotary and DTH drilling rig with mast",
-    summary:
-      "24/7 two-shift drilling to 750m (6\"–24\") combining controlled Bentonite mud rotary in overburden with DTH air percussion in hard basalt.",
-    process: "Mud rotary + DTH air hammer + inclinometer plumbness checks.",
-    outcome: "Vertical, high-capacity boreholes into deep fractured aquifers.",
-  },
-  {
-    id: "casing-grouting",
-    number: "03",
-    tag: "API 5L Grade B • Grouting",
-    title: "Casing, Screen & Sanitary Grouting",
-    image: "/images/services/casing-collar.png",
-    fallbackImages: ["/images/services/casing-collar.PNG", "/images/borehole-design.jpg"],
-    imageAlt: "Rig rotary head, stabilizer jack, and casing string at well collar",
-    summary:
-      "API 5L Grade B steel blind casings and slotted screens, graded river basalt gravel pack, observation pipe, and cement sanitary seal.",
-    process: "Welded casing string + graded gravel pack + pressure cement grout.",
-    outcome: "Sand-free production and full surface contamination protection.",
-  },
-  {
-    id: "development-pumping",
-    number: "04",
-    tag: "Air-Lift • Pumping Tests",
-    title: "Well Development & Pumping Tests",
-    image: "/images/services/tw2-blowout.png",
-    fallbackImages: ["/images/services/tw2-blowout.PNG", "/images/compressor-pump.jpg"],
-    imageAlt: "High-volume air and water discharge from borehole during testing",
-    summary:
-      "Multi-stage mechanical/air surging and air-lift cleaning followed by step-drawdown and constant-rate aquifer testing.",
-    process: "Double-tube air-lift surging + step & constant-rate pumping tests.",
-    outcome: "Certified sustainable yield (L/s) and aquifer transmissivity.",
-  },
-  {
-    id: "rehab-cctv",
-    number: "05",
-    tag: "500m CCTV • Rehabilitation",
-    title: "500m Camera Inspection & Rehabilitation",
-    image: "/images/services/well-development.jpg",
-    fallbackImages: ["/images/services/well-development.JPG", "/images/compressor-pump.jpg"],
-    imageAlt: "Water flushing around wellhead over gravel and protective sheet",
-    summary:
-      "Downhole 500m color CCTV video logging with depth counter to inspect casing integrity, paired with mechanical and chemical well rehabilitation.",
-    process: "500m color CCTV inspection + targeted descaling & air-lift flushing.",
-    outcome: "Verified downhole diagnostics and restored borehole discharge.",
-  },
-  {
-    id: "solar-pump-systems",
-    number: "06",
-    tag: "Submersible • Solar Supply",
-    title: "Submersible & Solar Pump Integration",
-    image: "/images/services/tw3-solar-flow.jpg",
-    fallbackImages: ["/images/services/tw3-solar-flow.JPG", "/images/field-hydrogeology.jpg"],
-    imageAlt: "Clean water flowing into channel with solar panels behind",
-    summary:
-      "Hydraulic sizing and installation of multi-stage submersible pumps and solar PV arrays matched to tested well yield and dynamic head.",
-    process: "Total dynamic head (TDH) sizing + pump/solar PV & wellhead tie-in.",
-    outcome: "Reliable, energy-efficient water delivery for enterprise & municipal sites.",
-  },
+    {
+        id: "geophysical-logging",
+        number: "01",
+        tag: "Geophysics • SAS 1000",
+        title: "Hydrogeological & Geophysical Investigation",
+        image: "/images/services/d2-field-site.png",
+        fallbackImages: [
+            "/images/services/d2-field-site.PNG",
+            "/images/field-hydrogeology.jpg",
+        ],
+        imageAlt: "Hydrogeological field investigation and site assessment",
+        summary:
+            "Identify promising groundwater locations through geophysical surveys and hydrogeological assessment.",
+        focus: "Groundwater potential assessment",
+    },
+    {
+        id: "deep-drilling",
+        number: "02",
+        tag: "Rotary • DTH Drilling",
+        title: "Deep & Shallow Borehole Drilling",
+        image: "/images/services/t5-rig.jpg",
+        fallbackImages: [
+            "/images/services/t5-rig.JPG",
+            "/images/hero-rig.jpg",
+        ],
+        imageAlt: "Truck-mounted water well drilling rig at a field site",
+        summary:
+            "Drill boreholes across different geological formations using professional drilling methods.",
+        focus: "Reliable borehole construction",
+    },
+    {
+        id: "casing-grouting",
+        number: "03",
+        tag: "Casing • Screens • Grouting",
+        title: "Casing, Screen & Sanitary Sealing",
+        image: "/images/services/casing-collar.png",
+        fallbackImages: [
+            "/images/services/casing-collar.PNG",
+            "/images/borehole-design.jpg",
+        ],
+        imageAlt: "Water well casing installation at a borehole site",
+        summary:
+            "Complete boreholes with suitable casing, screens, gravel packs and sanitary seals.",
+        focus: "Well protection and structural integrity",
+    },
+    {
+        id: "development-pumping",
+        number: "04",
+        tag: "Air-Lift • Pumping Tests",
+        title: "Well Development & Pumping Tests",
+        image: "/images/services/tw2-blowout.png",
+        fallbackImages: [
+            "/images/services/tw2-blowout.PNG",
+            "/images/compressor-pump.jpg",
+        ],
+        imageAlt: "Air-lift borehole development and water discharge",
+        summary:
+            "Develop boreholes and assess well yield through controlled pumping tests.",
+        focus: "Well performance evaluation",
+    },
+    {
+        id: "rehab-cctv",
+        number: "05",
+        tag: "CCTV • Rehabilitation",
+        title: "Borehole Inspection & Rehabilitation",
+        image: "/images/services/well-development.jpg",
+        fallbackImages: [
+            "/images/services/well-development.JPG",
+            "/images/compressor-pump.jpg",
+        ],
+        imageAlt: "Water well development and rehabilitation work",
+        summary:
+            "Inspect borehole conditions and restore performance through targeted cleaning and rehabilitation.",
+        focus: "Borehole condition and restoration",
+    },
+    {
+        id: "solar-pump-systems",
+        number: "06",
+        tag: "Submersible • Solar Systems",
+        title: "Submersible & Solar Pump Systems",
+        image: "/images/services/tw3-solar-flow.jpg",
+        fallbackImages: [
+            "/images/services/tw3-solar-flow.JPG",
+            "/images/field-hydrogeology.jpg",
+        ],
+        imageAlt: "Solar-powered groundwater pumping installation",
+        summary:
+            "Integrate pumping and solar solutions based on water demand and well conditions.",
+        focus: "Efficient and reliable water supply",
+    },
 ];
 
-function ServiceCardImage({ service }: { service: HydroServiceCard }) {
-  const candidates = [service.image, ...(service.fallbackImages ?? [])];
-  const [attemptIndex, setAttemptIndex] = useState(0);
+// Image component with fallback support
+function ServiceCardImage({
+    service,
+}: {
+    service: HydroServiceCard;
+}) {
+    const imagePaths = [
+        service.image,
+        ...(service.fallbackImages ?? []),
+    ];
 
-  if (attemptIndex >= candidates.length) {
+    const [attemptIndex, setAttemptIndex] = useState(0);
+    const [imageFailed, setImageFailed] = useState(false);
+
+    if (imageFailed) {
+        return (
+            <div className="flex h-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
+                <div className="text-center text-slate-400">
+                    <Compass className="mx-auto mb-3 h-10 w-10" />
+                    <span className="text-xs font-semibold uppercase tracking-widest">
+                        Field Operations
+                    </span>
+                </div>
+            </div>
+        );
+    }
+
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center text-cyan-100 text-xs">
-        <span className="font-mono font-bold">File missing: {service.image}</span>
-      </div>
+        <img
+            src={imagePaths[attemptIndex]}
+            alt={service.imageAlt}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            onError={() => {
+                if (attemptIndex < imagePaths.length - 1) {
+                    setAttemptIndex((current) => current + 1);
+                } else {
+                    setImageFailed(true);
+                }
+            }}
+        />
     );
-  }
-
-  return (
-    <img
-      src={candidates[attemptIndex]}
-      alt={service.imageAlt}
-      onError={() => setAttemptIndex((prev) => prev + 1)}
-      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-    />
-  );
 }
 
-interface HydrogeologicalServicesGridProps {
-  onOpenAI?: () => void;
-}
+// Service filters
+type ServiceFilter = "all" | "investigation" | "completion";
 
-export function HydrogeologicalServicesGrid({
-  onOpenAI,
-}: HydrogeologicalServicesGridProps) {
-  const [activeSlide, setActiveSlide] = useState<"all" | "slide1" | "slide2">("all");
+// Main services grid
+export function HydrogeologicalServicesGrid() {
+    const [activeFilter, setActiveFilter] =
+        useState<ServiceFilter>("all");
 
-  const visibleServices =
-    activeSlide === "slide1"
-      ? HYDROGEOLOGICAL_SERVICES.slice(0, 3)
-      : activeSlide === "slide2"
-        ? HYDROGEOLOGICAL_SERVICES.slice(3, 6)
-        : HYDROGEOLOGICAL_SERVICES;
+    const filteredServices = HYDROGEOLOGICAL_SERVICES.filter(
+        (service) => {
+            if (activeFilter === "all") return true;
 
-  const handleOpenAI = () => {
-    if (onOpenAI) {
-      onOpenAI();
-      return;
-    }
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("twwd:open-ai"));
-    }
-  };
+            if (activeFilter === "investigation") {
+                return ["geophysical-logging", "deep-drilling"].includes(
+                    service.id
+                );
+            }
 
-  return (
-    <section className="bg-white py-16 sm:py-20 border-b border-[#E2E8F0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0E7490]/10 text-[#0E7490] text-xs font-bold uppercase tracking-wider mb-3">
-              <Compass className="w-3.5 h-3.5" />
-              Hydrogeological &amp; Drilling Services
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black text-[#0A1F38] font-heading tracking-tight">
-              Core Groundwater Engineering (01–06)
-            </h2>
-            <p className="text-sm text-slate-600 mt-2">
-              End-to-end groundwater engineering from SAS 1000 geophysics and 750m drilling to
-              500m CCTV inspection and solar pumping.
-            </p>
-          </div>
+            return [
+                "casing-grouting",
+                "development-pumping",
+                "rehab-cctv",
+                "solar-pump-systems",
+            ].includes(service.id);
+        }
+    );
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveSlide("all")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                activeSlide === "all"
-                  ? "bg-[#0E7490] text-white border-[#0E7490]"
-                  : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:border-[#0E7490]"
-              }`}
-            >
-              All 6
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSlide("slide1")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                activeSlide === "slide1"
-                  ? "bg-[#0A1F38] text-white border-[#0A1F38]"
-                  : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:border-[#0E7490]"
-              }`}
-            >
-              01–03
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSlide("slide2")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                activeSlide === "slide2"
-                  ? "bg-[#0A1F38] text-white border-[#0A1F38]"
-                  : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:border-[#0E7490]"
-              }`}
-            >
-              04–06
-            </button>
+    const filters: {
+        id: ServiceFilter;
+        label: string;
+    }[] = [
+            { id: "all", label: "All Services" },
+            {
+                id: "investigation",
+                label: "Investigation & Drilling",
+            },
+            {
+                id: "completion",
+                label: "Completion & Maintenance",
+            },
+        ];
 
-            <button
-              type="button"
-              onClick={() =>
-                setActiveSlide((prev) => (prev === "slide1" ? "slide2" : "slide1"))
-              }
-              aria-label="Previous or next 3 services"
-              className="p-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-[#0A1F38] border border-[#E2E8F0] cursor-pointer"
-            >
-              {activeSlide === "slide2" ? (
-                <ChevronLeft className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </button>
-          </div>
-        </div>
+    return (
+        <section
+            id="services"
+            className="relative overflow-hidden bg-white py-20 sm:py-24"
+        >
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {visibleServices.map((service, index) => (
-            <Reveal key={service.id} direction="up" delay={index * 60}>
-              <div
-                className={`group bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm hover:border-[#0E7490]/60 flex flex-col justify-between h-full ${cardHoverElevation}`}
-              >
-                <div>
-                  {/* Larger Showcase Image */}
-                  <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-gradient-to-br from-[#0A1F38] to-[#0E7490]">
-                    <ServiceCardImage service={service} />
+                {/* Section heading */}
+                <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#0F766E]/15 bg-[#0F766E]/[0.07] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#0F766E]">
+                        <Compass className="h-3.5 w-3.5" />
+                        Our Expertise
+                    </span>
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F38]/75 via-transparent to-[#0A1F38]/20 pointer-events-none" />
+                    <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                        Comprehensive Groundwater{" "}
+                        <span className="text-[#0F766E]">Solutions</span>
+                    </h2>
 
-                    <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
-                      <span className="w-8 h-8 rounded-lg bg-[#0A1F38]/90 border border-cyan-300/40 text-white font-mono font-black text-xs flex items-center justify-center shadow-md">
-                        {service.number}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#0A1F38]/80 backdrop-blur-sm text-cyan-100 text-[11px] font-mono font-bold">
-                        {service.tag}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Concise Engineering Body */}
-                  <div className="p-5">
-                    <h3 className="text-lg font-black text-[#0A1F38] font-heading leading-snug mb-2">
-                      {service.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                      {service.summary}
+                    <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+                        From groundwater investigation to borehole development
+                        and pumping systems, we provide integrated water well
+                        services for projects across Ethiopia.
                     </p>
+                </div>
 
-                    <div className="space-y-1.5 bg-[#F8FAFC] p-3 rounded-xl border border-[#E2E8F0] text-[11px]">
-                      <div>
-                        <span className="font-bold text-[#0E7490] uppercase text-[10px] tracking-wider">
-                          Process:{" "}
-                        </span>
-                        <span className="text-slate-700">{service.process}</span>
-                      </div>
-                      <div>
-                        <span className="font-bold text-[#D97706] uppercase text-[10px] tracking-wider">
-                          Outcome:{" "}
-                        </span>
-                        <span className="text-slate-800 font-medium">{service.outcome}</span>
-                      </div>
+                {/* Service filters */}
+                <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
+                    {filters.map((filter) => (
+                        <button
+                            key={filter.id}
+                            type="button"
+                            aria-pressed={activeFilter === filter.id}
+                            onClick={() => setActiveFilter(filter.id)}
+                            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${activeFilter === filter.id
+                                ? "bg-[#0B253B] text-white shadow-md"
+                                : "border border-slate-200 bg-white text-slate-600 hover:border-cyan-500 hover:text-cyan-700"
+                                }`}
+                        >
+                            {filter.label}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Service cards */}
+                <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredServices.map((service) => (
+                        <article
+                            key={service.id}
+                            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-cyan-200 hover:shadow-xl"
+                        >
+                            {/* Service image */}
+                            <div className="relative h-52 shrink-0 overflow-hidden bg-slate-100">
+                                <ServiceCardImage service={service} />
+
+                                <div className="absolute left-4 top-4 rounded-lg bg-[#0B253B]/90 px-3 py-1.5 text-xs font-bold tracking-wider text-white backdrop-blur-sm">
+                                    {service.number}
+                                </div>
+
+                                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#071526]/50 to-transparent" />
+                            </div>
+
+                            {/* Card content */}
+                            <div className="flex flex-1 flex-col p-6">
+                                <span className="mb-3 text-[11px] font-bold uppercase tracking-wider text-cyan-700">
+                                    {service.tag}
+                                </span>
+
+                                <h3 className="mb-3 text-xl font-bold leading-snug text-slate-900 transition-colors group-hover:text-cyan-800">
+                                    {service.title}
+                                </h3>
+
+                                <p className="mb-5 text-sm leading-6 text-slate-600">
+                                    {service.summary}
+                                </p>
+
+                                {/* Key service focus */}
+                                <div className="mb-6 flex items-start gap-2 border-t border-slate-100 pt-4">
+                                    <Compass className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700" />
+                                    <div>
+                                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                            Service Focus
+                                        </span>
+                                        <p className="text-sm font-medium leading-5 text-slate-800">
+                                            {service.focus}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Contact link */}
+                                <div className="mt-auto">
+                                    <Link
+                                        href={`/contact?service=${encodeURIComponent(service.id)}`}
+                                        className="inline-flex items-center gap-2 text-sm font-bold text-cyan-800 transition-all hover:gap-3 hover:text-cyan-600"
+                                    >
+                                        Discuss This Service
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </div>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+
+                {/* AI assistant call to action */}
+                <div className="mt-14 rounded-2xl bg-[#0B253B] px-6 py-8 text-center sm:px-10">
+                    <div className="mx-auto flex max-w-3xl flex-col items-center">
+                        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-cyan-400/15 text-cyan-300">
+                            <Sparkles className="h-6 w-6" />
+                        </div>
+
+                        <h3 className="text-xl font-bold text-white sm:text-2xl">
+                            Need Help Choosing the Right Service?
+                        </h3>
+
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
+                            Tell us about your groundwater project. Our website
+                            assistant can help you explore our services and find
+                            the right starting point.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                window.dispatchEvent(
+                                    new CustomEvent("twwd:open-ai")
+                                )
+                            }
+                            className="mt-6 inline-flex items-center gap-2 rounded-full bg-cyan-500 px-6 py-3 text-sm font-bold text-[#071526] transition-colors hover:bg-cyan-300"
+                        >
+                            Ask Our AI Assistant
+                            <Sparkles className="h-4 w-4" />
+                        </button>
                     </div>
-                  </div>
                 </div>
 
-                <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-1 font-bold text-[#D97706] hover:text-[#B45309]"
-                  >
-                    <span>Inquire</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={handleOpenAI}
-                    className="font-semibold text-slate-600 hover:text-[#0E7490] inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-[#0E7490]" />
-                    <span>Ask AI</span>
-                  </button>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="mt-8 flex items-center justify-between text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <span>
-              Showing {visibleServices.length} of {HYDROGEOLOGICAL_SERVICES.length} services
-            </span>
-            <div className="flex items-center gap-1.5 ml-2">
-              <button
-                type="button"
-                onClick={() => setActiveSlide("all")}
-                aria-label="Show all 6 services"
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  activeSlide === "all" ? "w-6 bg-[#0E7490]" : "w-2 bg-slate-300"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setActiveSlide("slide1")}
-                aria-label="Show services 01 to 03"
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  activeSlide === "slide1" ? "w-6 bg-[#0E7490]" : "w-2 bg-slate-300"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setActiveSlide("slide2")}
-                aria-label="Show services 04 to 06"
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  activeSlide === "slide2" ? "w-6 bg-[#0E7490]" : "w-2 bg-slate-300"
-                }`}
-              />
             </div>
-          </div>
-
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-1.5 font-bold text-[#0E7490] hover:text-[#0A1F38]"
-          >
-            <span>Request Engineering Scoping</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+        </section>
+    );
 }
