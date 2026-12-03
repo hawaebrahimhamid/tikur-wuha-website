@@ -124,7 +124,7 @@ export default function ContactPage() {
                       <span className="font-semibold text-white block">Official Office Location:</span>
                       <span>{TWWD_COMPANY_INFO.address}</span>
                       <span className="text-xs text-cyan-300 block font-amharic mt-0.5">
-                        {TWWD_COMPANY_INFO.addressAm}
+                        {TWWD_COMPANY_INFO.address}
                       </span>
                     </div>
                   </div>

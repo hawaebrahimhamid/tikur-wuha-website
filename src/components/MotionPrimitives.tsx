@@ -121,7 +121,7 @@ export function AnimatedCounter({
   target,
   suffix = "",
   prefix = "",
-  duration = 1600,
+  duration = 2200,
   className = "",
 }: AnimatedCounterProps) {
   const [count, setCount] = useState(0);

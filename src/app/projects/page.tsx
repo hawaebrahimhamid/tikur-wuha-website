@@ -1,439 +1,680 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import SafeImage from "@/components/SafeImage";
+
 import {
   TWWD_PROJECTS,
   TWWD_TESTIMONIALS,
-  ProjectItem,
+  type ProjectItem,
 } from "@/lib/twwd-data";
-import { Reveal, cardHoverElevation } from "@/components/MotionPrimitives";
+
+import {
+  Reveal,
+  AnimatedCounter,
+  cardHoverElevation,
+} from "@/components/MotionPrimitives";
+
 import {
   Award,
   MapPin,
   Building2,
-  FileText,
   ArrowRight,
-  ShieldCheck,
-  Droplets,
   Search,
   Quote,
-  CheckCircle2,
   Sparkles,
   ChevronDown,
   ChevronUp,
   Layers,
   Compass,
+  SlidersHorizontal,
+  X,
+  Gauge,
+  Clock,
 } from "lucide-react";
 
-type SectorFilter = "all" | "ultra-deep" | "commercial-realestate" | "religious";
+type SectorFilter =
+  | "all"
+  | "ultra-deep"
+  | "commercial"
+  | "real-estate"
+  | "religious"
+  | "municipal"
+  | "infrastructure"
+  | "other";
+
+const PROJECT_METRICS = [
+  {
+    label: "Maximum Drilling Capacity",
+    value: 750,
+    suffix: "m",
+    description:
+      "Specified maximum drilling capacity of the company's drilling rig.",
+    icon: Gauge,
+    accent: "teal",
+    category: "Equipment",
+  },
+  {
+    label: "Deepest Completed Well",
+    value: 500,
+    suffix: "m",
+    description:
+      "Completed deep well at Birhan Goah Real Estate.",
+    icon: Award,
+    accent: "gold",
+    category: "Achievement",
+  },
+  {
+    label: "Project Experience",
+    value: 25,
+    suffix: "+",
+    description:
+      "Project experience across institutional, commercial and other sectors.",
+    icon: Building2,
+    accent: "teal",
+    category: "Experience",
+  },
+  {
+    label: "Operational Coverage",
+    value: 24,
+    suffix: "/7",
+    description:
+      "Field operations organized around two 12-hour shifts.",
+    icon: Clock,
+    accent: "gold",
+    category: "Operations",
+  },
+];
+
+const sectorFilters: { id: SectorFilter; label: string }[] = [
+  { id: "all", label: "All Projects" },
+  { id: "ultra-deep", label: "Ultra-Deep (≥350m)" },
+  { id: "commercial", label: "Commercial" },
+  { id: "real-estate", label: "Real Estate" },
+  { id: "religious", label: "Religious" },
+  { id: "municipal", label: "Municipal" },
+  { id: "infrastructure", label: "Infrastructure" },
+  { id: "other", label: "Other" },
+];
+
+function getDepthValue(project: ProjectItem): number {
+  if (typeof project.depthValue === "number") {
+    return project.depthValue;
+  }
+
+  const match = project.depth.match(/[\d.]+/);
+  return match ? Number(match[0]) : 0;
+}
+
+function matchesSector(
+  project: ProjectItem,
+  sector: SectorFilter
+): boolean {
+  if (sector === "all") return true;
+
+  if (sector === "ultra-deep") {
+    return getDepthValue(project) >= 350;
+  }
+
+  return project.category === sector;
+}
+
+function ProjectImage({ project }: { project: ProjectItem }) {
+  return (
+    <div className="relative h-48 w-full overflow-hidden bg-[#102B45]">
+      <SafeImage
+        src={`/images/projects/${project.id}.jpg`}
+        alt={project.title}
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        fallbackIcon={<Compass className="h-9 w-9 text-cyan-300" />}
+        fallbackText={`${project.depth} borehole`}
+      />
+
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A1F38] via-transparent to-transparent" />
+
+      <span className="absolute left-3 top-3 rounded-lg border border-cyan-300/30 bg-[#0A1F38]/80 px-3 py-1.5 text-[11px] font-bold text-cyan-200 backdrop-blur">
+        {project.badge}
+      </span>
+
+      <span className="absolute bottom-3 right-3 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+        {project.depth}
+      </span>
+    </div>
+  );
+}
+
+function ProjectCard({
+  project,
+  index,
+}: {
+  project: ProjectItem;
+  index: number;
+}) {
+  return (
+    <Reveal direction="up" delay={(index % 3) * 70}>
+      <article
+        className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all hover:border-cyan-500/40 ${cardHoverElevation}`}
+      >
+        <ProjectImage project={project} />
+
+        <div className="flex flex-1 flex-col p-6">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="rounded-md bg-cyan-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-cyan-800">
+              {project.category.replace("-", " ")}
+            </span>
+
+            <span className="text-[10px] font-medium text-slate-400">
+              Project {String(index + 1).padStart(2, "0")}
+            </span>
+          </div>
+
+          <h3 className="mb-3 text-lg font-bold leading-snug text-[#0A1F38] transition-colors group-hover:text-cyan-800">
+            {project.title}
+          </h3>
+
+          <div className="mb-4 space-y-2 text-xs text-slate-600">
+            <div className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>{project.location}</span>
+            </div>
+
+            <div className="flex items-start gap-2">
+              <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700" />
+              <span>{project.client}</span>
+            </div>
+          </div>
+
+          <p className="mb-5 text-sm leading-relaxed text-slate-600">
+            {project.description}
+          </p>
+
+          <div className="mt-auto rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#0A1F38]">
+              Subsurface Geology
+            </span>
+
+            <p className="text-xs leading-relaxed text-slate-600">
+              {project.geology}
+            </p>
+          </div>
+
+          {(project.completionDate || project.acceptanceRate) && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs">
+              {project.completionDate && (
+                <span className="text-slate-500">
+                  {project.completionDate}
+                </span>
+              )}
+
+              {project.acceptanceRate && (
+                <span className="font-semibold text-emerald-700">
+                  {project.acceptanceRate}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </article>
+    </Reveal>
+  );
+}
 
 export default function ProjectsPage() {
   const [showAllProjects, setShowAllProjects] = useState(false);
-  const [activeSector, setActiveSector] = useState<SectorFilter>("all");
+  const [activeSector, setActiveSector] =
+    useState<SectorFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // 4 Default Flagship Ultra-Deep Wells
-  const flagshipProjects = TWWD_PROJECTS.slice(0, 4);
+  const projects = TWWD_PROJECTS ?? [];
+  const testimonials = TWWD_TESTIMONIALS ?? [];
 
-  const sectorFilters = [
-    { id: "all", label: "All Projects (25+)" },
-    { id: "ultra-deep", label: "Ultra-Deep (≥350m)" },
-    { id: "commercial-realestate", label: "Real Estate & Commercial" },
-    { id: "religious", label: "Religious & Institutional" },
-  ];
+  const flagshipProjects = projects
+    .filter((project) => project.status !== "upcoming")
+    .slice(0, 6);
 
-  // Filtered projects for the expanded 25+ directory
-  const filteredProjects = TWWD_PROJECTS.filter((project) => {
-    let matchesSector = false;
-    if (activeSector === "all") {
-      matchesSector = true;
-    } else if (activeSector === "ultra-deep") {
-      matchesSector = project.depthValue >= 350;
-    } else if (activeSector === "commercial-realestate") {
-      matchesSector =
-        project.category === "commercial" || project.category === "real-estate";
-    } else if (activeSector === "religious") {
-      matchesSector = project.category === "religious";
-    }
+  const deepestProject = projects.length
+    ? Math.max(...projects.map(getDepthValue))
+    : null;
 
-    const matchesSearch =
-      searchQuery === "" ||
-      project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.geology.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.depth.toLowerCase().includes(searchQuery.toLowerCase());
+  const clientCount = new Set(
+    projects.map((project) => project.client)
+  ).size;
 
-    return matchesSector && matchesSearch;
-  });
+  const filteredProjects = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return projects.filter((project) => {
+      const sectorMatch = matchesSector(project, activeSector);
+
+      const searchableValues = [
+        project.title,
+        project.client,
+        project.location,
+        project.geology,
+        project.depth,
+        project.description,
+      ];
+
+      const searchMatch =
+        !query ||
+        searchableValues.some((value) =>
+          value.toLowerCase().includes(query)
+        );
+
+      return sectorMatch && searchMatch;
+    });
+  }, [projects, activeSector, searchQuery]);
+
+  const resetFilters = () => {
+    setActiveSector("all");
+    setSearchQuery("");
+  };
 
   return (
-    <div className="w-full min-h-screen bg-[#F8FAFC] pt-28 pb-20 sm:pt-36 sm:pb-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* =========================================================================
-            HEADER & EXECUTIVE INTRO
-           ========================================================================= */}
+    <main className="min-h-screen w-full bg-[#F8FAFC] pb-20 pt-28 sm:pb-28 sm:pt-36">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+        {/* PAGE INTRODUCTION */}
         <Reveal direction="up" delay={50}>
-          <div className="max-w-4xl mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0E7490]/10 text-[#0E7490] text-xs font-bold uppercase tracking-wider mb-4 border border-[#0E7490]/20">
-              <Award className="w-4 h-4 text-[#D97706]" />
-              25+ Completed Production Wells Nationwide • Zero Litigation
+          <section className="mb-5 max-w-4xl">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-800/15 bg-cyan-800/5 px-4 py-2 text-xs font-bold uppercase tracking-wider text-cyan-800">
+              <Award className="h-4 w-4 text-amber-600" />
+              Project Experience & Engineering Portfolio
             </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0A1F38] font-heading tracking-tight mb-4">
-              Completed Production Boreholes
+
+            <h1 className="mb-5 font-heading text-3xl font-black tracking-tight text-[#0A1F38] sm:text-5xl lg:text-6xl">
+              Our Completed
+              <span className="block text-cyan-800">
+                Drilling Projects
+              </span>
             </h1>
-            <p className="text-base sm:text-xl text-slate-600 leading-relaxed font-medium">
-              Explore our proven track record of deep groundwater engineering across Ethiopia:
-              from national aviation infrastructure at Ethiopian Airlines Group HQ to complex geothermal fault zones
-              at Filwuha and our landmark{" "}
-              <strong className="text-[#0A1F38]">500-meter Birhan Goah Real Estate</strong> production borehole.
+
+            <p className="max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Explore selected groundwater drilling projects and
+              engineering work undertaken by Tikur Wuha Well Drilling
+              and Related Work PLC. Each project highlights its
+              location, drilling depth, client, and geological setting.
             </p>
-          </div>
+          </section>
         </Reveal>
 
-        {/* =========================================================================
-            SECTION 1: 4 FLAGSHIP ULTRA-DEEP PRODUCTION BOREHOLES (DEFAULT SHOWCASE)
-           ========================================================================= */}
-        <div className="mb-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+
+
+        {/* PROJECT PERFORMANCE METRICS */}
+        <section className="relative mb-12 bg-transparent pt-2 pb-8 sm:pt-3 sm:pb-10">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {PROJECT_METRICS.map((metric, index) => {
+              const Icon = metric.icon;
+              const isGold = metric.accent === "gold";
+
+              return (
+                <Reveal
+                  key={metric.label}
+                  direction="up"
+                  delay={index * 90}
+                  duration={650}
+                >
+                  <article
+                    className={`group relative h-full overflow-hidden rounded-2xl border bg-white p-4 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg ${isGold
+                      ? "border-[#C8A96B]/30 hover:border-[#C8A96B]"
+                      : "border-[#0F766E]/20 hover:border-[#0F766E]/60"
+                      }`}
+                  >
+                    {/* Top accent */}
+                    <div
+                      className={`absolute left-0 top-0 h-1 w-full ${isGold
+                        ? "bg-gradient-to-r from-[#A18448] via-[#C8A96B] to-[#E8D7AF]"
+                        : "bg-gradient-to-r from-[#0F766E] via-[#22D3C5] to-[#A8F3E9]"
+                        }`}
+                    />
+
+                    {/* Category and icon */}
+                    <div className="mb-4 flex items-center justify-between">
+                      <span
+                        className={`text-[10px] font-extrabold uppercase tracking-[0.15em] ${isGold ? "text-[#92743D]" : "text-[#0F766E]"
+                          }`}
+                      >
+                        {metric.category}
+                      </span>
+
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${isGold
+                          ? "bg-[#FBF7ED] text-[#A18448]"
+                          : "bg-[#EAF8F6] text-[#0F766E]"
+                          }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                    </div>
+
+                    {/* Metric value */}
+                    <div
+                      className={`text-4xl font-black tracking-tight sm:text-[2.6rem] ${isGold ? "text-[#A18448]" : "text-[#0F766E]"
+                        }`}
+                    >
+                      <AnimatedCounter
+                        target={metric.value}
+                        suffix={metric.suffix}
+                      />
+                    </div>
+
+                    {/* Metric title */}
+                    <h3 className="mt-2 text-sm font-extrabold leading-5 text-[#0A1F38]">
+                      {metric.label}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="mt-2 text-xs leading-5 text-slate-600">
+                      {metric.description}
+                    </p>
+
+                    {/* Footer */}
+                    <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${isGold ? "bg-[#C8A96B]" : "bg-[#0F766E]"
+                          }`}
+                      />
+                      <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        TWWD Engineering
+                      </span>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+
+
+
+        {/* FEATURED PROJECTS */}
+        <section className="mb-16">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="text-xs font-mono uppercase text-[#D97706] font-bold tracking-wider block mb-1">
-                Engineering Showcase
+              <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-amber-700">
+                Selected Project Highlights
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#0A1F38] font-heading">
-                4 Flagship Ultra-Deep Production Boreholes (360m–500m)
+
+              <h2 className="font-heading text-2xl font-black text-[#0A1F38] sm:text-3xl">
+                Featured Borehole Projects
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                A selection of projects from the company portfolio.
+              </p>
+            </div>
+
+            <span className="inline-flex items-center gap-2 self-start rounded-xl border border-cyan-800/15 bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-900 sm:self-auto">
+              <Sparkles className="h-4 w-4 text-amber-600" />
+              {flagshipProjects.length} featured
+            </span>
+          </div>
+
+          {flagshipProjects.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {flagshipProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+              <Compass className="mx-auto mb-3 h-9 w-9 text-slate-400" />
+
+              <p className="font-semibold text-slate-700">
+                Project information is being prepared.
+              </p>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Please contact our team for project details.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* PROJECT DIRECTORY */}
+        <section className="mb-16">
+          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <span className="mb-1 block text-xs font-bold uppercase tracking-widest text-cyan-800">
+                Project Directory
+              </span>
+
+              <h2 className="font-heading text-2xl font-black text-[#0A1F38] sm:text-3xl">
+                Explore Our Projects
               </h2>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 text-[#D97706] text-xs font-bold border border-[#D97706]/30 self-start sm:self-auto font-mono">
-              <Sparkles className="w-3.5 h-3.5" />
-              100% Final Client Acceptance
-            </span>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {flagshipProjects.map((p, idx) => (
-              <Reveal key={p.id} direction="up" delay={idx * 80}>
-                <div
-                  className={`bg-[#0A1F38] text-white rounded-3xl overflow-hidden border border-[#0E7490]/40 shadow-xl flex flex-col justify-between hover:border-cyan-400 h-full group ${cardHoverElevation}`}
-                >
-                  <div>
-                    {/* Visual Photo / Fallback Box */}
-                    <div className="h-44 w-full relative overflow-hidden bg-slate-900">
-                      <SafeImage
-                        src={`/images/projects/${p.id}.jpg`}
-                        alt={p.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        fallbackIcon={<Compass className="w-8 h-8 text-cyan-300" />}
-                        fallbackText={`${p.depth} Deep Borehole`}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F38] via-[#0A1F38]/30 to-transparent pointer-events-none" />
+            <button
+              type="button"
+              onClick={() =>
+                setShowAllProjects((current) => !current)
+              }
+              aria-expanded={showAllProjects}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A1F38] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-cyan-800"
+            >
+              <Layers className="h-4 w-4 text-cyan-300" />
 
-                      <div className="absolute top-3 left-3">
-                        <span className="px-2.5 py-1 rounded-md bg-white/10 backdrop-blur-md text-cyan-300 font-mono text-xs font-bold border border-cyan-400/30">
-                          {p.badge}
-                        </span>
-                      </div>
-
-                      <div className="absolute bottom-3 right-3">
-                        <span className="px-2.5 py-1 rounded-md bg-[#D97706] text-white font-mono text-xs font-bold shadow-md">
-                          {p.depth}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-6">
-                      <h3 className="text-lg font-bold text-white font-heading mb-2 leading-snug group-hover:text-cyan-300 transition-colors">
-                        {p.title}
-                      </h3>
-
-                      <div className="text-xs text-slate-300 space-y-1.5 mb-4">
-                        <div className="flex items-center gap-1.5 text-slate-300">
-                          <MapPin className="w-3.5 h-3.5 text-[#D97706] flex-shrink-0" />
-                          <span className="truncate">{p.location}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-slate-300">
-                          <Building2 className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
-                          <span className="truncate">Client: {p.client}</span>
-                        </div>
-                      </div>
-
-                      <p className="text-xs text-slate-300 leading-relaxed mb-4 border-t border-white/10 pt-3">
-                        {p.description}
-                      </p>
-
-                      <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300">
-                        <strong className="text-amber-400 block text-[10px] uppercase font-mono mb-0.5">
-                          Geology:
-                        </strong>
-                        <span className="leading-snug">{p.geology}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="px-6 pb-6 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-amber-300">
-                    <span>{p.completionDate || "Completed"}</span>
-                    <span className="text-emerald-400 font-bold">
-                      {p.acceptanceRate || "100% Accepted"}
-                    </span>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        {/* =========================================================================
-            PROMINENT TOGGLE: SHOW ALL 25+ COMPLETED PROJECTS
-           ========================================================================= */}
-        <div className="mb-14 text-center">
-          <button
-            onClick={() => setShowAllProjects(!showAllProjects)}
-            className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-[#0A1F38] via-[#0E7490] to-[#0A1F38] hover:from-[#0E7490] hover:to-[#0A1F38] text-white font-bold text-sm sm:text-base shadow-xl border border-cyan-400/40 transition-all hover:scale-[1.02] active:scale-95 group"
-          >
-            <Layers className="w-5 h-5 text-cyan-300 group-hover:rotate-12 transition-transform" />
-            <span>
               {showAllProjects
-                ? "Collapse to 4 Flagship Projects"
-                : "Show All 25+ Completed Projects Archive"}
-            </span>
-            {showAllProjects ? (
-              <ChevronUp className="w-5 h-5 text-amber-300" />
-            ) : (
-              <ChevronDown className="w-5 h-5 text-amber-300" />
-            )}
-          </button>
-          <span className="block text-xs text-slate-500 mt-2">
-            Click to explore all residential, commercial, industrial, and religious deep boreholes.
-          </span>
-        </div>
+                ? "Hide Project Directory"
+                : "Explore All Projects"}
 
-        {/* =========================================================================
-            EXPANDED 25+ PROJECTS DIRECTORY (WHEN TOGGLED)
-           ========================================================================= */}
-        {showAllProjects && (
-          <div className="mb-20 animate-in fade-in duration-500">
-            {/* Filter Bar & Search */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E2E8F0] shadow-sm mb-10">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
-                <div>
-                  <span className="text-xs font-mono uppercase text-[#0E7490] font-bold tracking-wider block mb-1">
-                    Complete Borehole Archive
-                  </span>
-                  <h3 className="text-lg sm:text-xl font-bold text-[#0A1F38] font-heading">
-                    Filter 25+ Production Wells Nationwide
+              {showAllProjects ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+
+          {showAllProjects && (
+            <div className="animate-in fade-in duration-300">
+              {/* FILTER PANEL */}
+              <div className="mb-8 rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm sm:p-7">
+                <div className="mb-5 flex items-center gap-2">
+                  <SlidersHorizontal className="h-5 w-5 text-cyan-800" />
+
+                  <h3 className="font-bold text-[#0A1F38]">
+                    Search and Filter Projects
                   </h3>
                 </div>
 
-                {/* Search Input */}
-                <div className="relative w-full md:w-80">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <div className="relative mb-5">
+                  <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
                   <input
-                    type="text"
-                    placeholder="Search client, depth, geology, area..."
+                    type="search"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
+                    onChange={(event) =>
+                      setSearchQuery(event.target.value)
+                    }
+                    placeholder="Search by project, client, location, depth or geology..."
+                    aria-label="Search projects"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-11 text-sm text-slate-800 outline-none transition focus:border-cyan-700 focus:ring-2 focus:ring-cyan-700/10"
                   />
+
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {sectorFilters.map((filter) => {
+                    const active = activeSector === filter.id;
+
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        onClick={() => setActiveSector(filter.id)}
+                        aria-pressed={active}
+                        className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${active
+                          ? "border-[#0A1F38] bg-[#0A1F38] text-white"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-700 hover:text-cyan-800"
+                          }`}
+                      >
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                  <p className="text-xs text-slate-500">
+                    Showing{" "}
+                    <strong className="text-[#0A1F38]">
+                      {filteredProjects.length}
+                    </strong>{" "}
+                    of {projects.length} listed projects
+                  </p>
+
+                  {(activeSector !== "all" || searchQuery) && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="text-xs font-bold text-cyan-800 hover:text-cyan-950"
+                    >
+                      Reset filters
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Sector Filter Tabs */}
-              <div className="flex flex-wrap items-center gap-2 pt-6">
-                {sectorFilters.map((tab) => {
-                  const isActive = activeSector === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveSector(tab.id as SectorFilter)}
-                      className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                        isActive
-                          ? "bg-[#0A1F38] text-white shadow-md shadow-[#0A1F38]/20"
-                          : "bg-[#F8FAFC] text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
+              {/* FILTERED RESULTS */}
+              {filteredProjects.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {filteredProjects.map((project, index) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center">
+                  <Search className="mx-auto mb-3 h-9 w-9 text-slate-400" />
+
+                  <h3 className="font-bold text-slate-800">
+                    No matching projects found
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    Try another search term or select a different category.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="mt-5 rounded-xl bg-cyan-800 px-5 py-2.5 text-xs font-bold text-white hover:bg-cyan-900"
+                  >
+                    Reset search and filters
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* CLIENT TESTIMONIALS */}
+        {testimonials.length > 0 && (
+          <section className="overflow-hidden rounded-3xl bg-[#0A1F38] p-7 text-white shadow-xl sm:p-12">
+            <div className="mb-9 max-w-3xl">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-amber-400">
+                Client Feedback
+              </span>
+
+              <h2 className="font-heading text-2xl font-black sm:text-3xl">
+                Client Testimonials
+              </h2>
+
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                Feedback and project references shared by our clients
+                and project partners.
+              </p>
             </div>
 
-            {/* Filterable Projects List Grid */}
-            <div className="space-y-6">
-              {filteredProjects.map((project, idx) => (
-                <Reveal key={project.id} direction="up" delay={(idx % 6) * 40}>
-                  <div
-                    className={`bg-white rounded-3xl p-6 sm:p-9 border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 ${cardHoverElevation}`}
-                  >
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                      {/* Left Info Column */}
-                      <div className="lg:col-span-8 space-y-3">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="px-3 py-1 text-xs font-bold rounded-lg bg-[#0E7490]/10 text-[#0E7490] font-mono">
-                            {project.badge}
-                          </span>
-                          <span className="text-xs font-mono font-bold text-slate-400">
-                            Ref #{idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
-                          </span>
-                          <span className="text-xs font-bold text-amber-600 uppercase tracking-wider font-mono">
-                            • {project.category.replace("-", " ")}
-                          </span>
-                        </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              {testimonials.map((testimonial, index) => (
+                <article
+                  key={`${testimonial.client}-${index}`}
+                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8"
+                >
+                  <div>
+                    <Quote className="mb-4 h-8 w-8 text-cyan-300" />
 
-                        <h3 className="text-xl sm:text-2xl font-black text-[#0A1F38] font-heading">
-                          {project.title}
-                        </h3>
+                    <blockquote className="text-sm leading-relaxed text-slate-200">
+                      “{testimonial.quote}”
+                    </blockquote>
 
-                        <div className="flex flex-wrap gap-4 text-xs sm:text-sm text-slate-600 pt-1">
-                          <div className="flex items-center gap-1.5">
-                            <MapPin className="w-4 h-4 text-[#0E7490]" />
-                            <span>{project.location}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <Building2 className="w-4 h-4 text-[#D97706]" />
-                            <span>Client: {project.client}</span>
-                          </div>
-                        </div>
 
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
-                          {project.description}
-                        </p>
-
-                        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-700">
-                          <strong className="text-[#0A1F38] block mb-0.5">Subsurface Geology:</strong>
-                          <span>{project.geology}</span>
-                        </div>
-                      </div>
-
-                      {/* Right Metrics Box */}
-                      <div className="lg:col-span-4 bg-[#0A1F38] text-white p-6 sm:p-7 rounded-2xl flex flex-col justify-between h-full">
-                        <div>
-                          <span className="text-[11px] font-mono uppercase text-cyan-300 font-bold block mb-1">
-                            Target Depth
-                          </span>
-                          <div className="text-2xl sm:text-3xl font-black text-amber-400 font-heading mb-3 font-mono">
-                            {project.depth}
-                          </div>
-
-                          <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-slate-300">
-                            <div className="flex items-center justify-between">
-                              <span className="text-slate-400">Pumping Test:</span>
-                              <span className="text-emerald-400 font-semibold">72-Hour Constant Rate</span>
-                            </div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-slate-400">Acceptance Status:</span>
-                              <span className="text-white font-semibold">
-                                {project.acceptanceRate || "100% Client Acceptance"}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-slate-400">License:</span>
-                              <span className="font-mono text-cyan-300">WWDC/1/260</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="pt-4 mt-4 border-t border-white/10 flex items-center justify-between">
-                          <span className="text-[11px] text-slate-400">Grade One Quality</span>
-                          <Link
-                            href="/contact"
-                            className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1"
-                          >
-                            <span>Inquire Similar Scope</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
                   </div>
-                </Reveal>
+
+                  <div className="mt-6 border-t border-white/10 pt-5">
+                    <p className="font-bold text-white">
+                      {testimonial.client}
+                    </p>
+
+                    <p className="mt-1 text-xs text-slate-400">
+                      {testimonial.role}
+                    </p>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      {testimonial.location}
+                    </p>
+
+                    <p className="mt-3 text-xs font-semibold text-amber-300">
+                      {testimonial.projectReference ||
+                        testimonial.projectHighlight}
+                    </p>
+                  </div>
+                </article>
               ))}
             </div>
-
-            {filteredProjects.length === 0 && (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 mt-6">
-                <Search className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                <h4 className="text-lg font-bold text-slate-700">No projects match your filter</h4>
-                <p className="text-xs text-slate-500 mt-1">Try resetting your search query or selecting another sector.</p>
-                <button
-                  onClick={() => {
-                    setActiveSector("all");
-                    setSearchQuery("");
-                  }}
-                  className="mt-4 px-5 py-2 rounded-xl bg-[#0E7490] text-white text-xs font-bold"
-                >
-                  Reset Project Filters
-                </button>
-              </div>
-            )}
-          </div>
+          </section>
         )}
 
-        {/* =========================================================================
-            SECTION 3: VERIFIED CLIENT COMMENDATIONS (MIDROC & ASER)
-           ========================================================================= */}
-        <div className="mt-16 bg-[#0A1F38] text-white rounded-3xl p-8 sm:p-12 shadow-xl">
-          <div className="max-w-3xl mb-8">
-            <span className="text-xs font-mono uppercase text-amber-400 font-bold tracking-wider block mb-1">
-              Third-Party Field Appraisals
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
-              Institutional Commendations & Handover Verifications
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300 mt-2">
-              Every production well drilled by Tikur Wuha includes full stratigraphic cutting logs,
-              geophysical resistivity curves, step-drawdown aquifer test sheets, and physical/chemical lab potability certificates.
-            </p>
-          </div>
+        {/* CONTACT CTA */}
+        <section className="mt-14 rounded-3xl border border-cyan-800/15 bg-cyan-50 p-7 sm:p-10">
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div className="max-w-2xl">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-cyan-800">
+                Start a Project
+              </span>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {TWWD_TESTIMONIALS.map((t, idx) => (
-              <div
-                key={idx}
-                className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between"
-              >
-                <div>
-                  <Quote className="w-8 h-8 text-cyan-400 mb-3 opacity-60" />
-                  <blockquote className="text-xs sm:text-sm text-slate-200 italic leading-relaxed mb-4">
-                    “{t.quote}”
-                  </blockquote>
-                  <div className="text-xs text-slate-300 mb-4 bg-white/5 p-3.5 rounded-2xl border border-white/5">
-                    <span className="font-bold text-cyan-300 block mb-0.5">የአማርኛ ማጠቃለያ፡</span>
-                    {t.quoteAm}
-                  </div>
-                </div>
+              <h2 className="font-heading text-2xl font-black text-[#0A1F38]">
+                Planning a Water Well Drilling Project?
+              </h2>
 
-                <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-bold text-white block">{t.client}</span>
-                    <span className="text-slate-400 text-[11px]">{t.role}</span>
-                  </div>
-                  <span className="text-amber-400 font-mono text-[11px] font-semibold">
-                    {t.projectReference}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Certified under Federal Ministry of Water and Energy License WWDC/1/260</span>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Contact our team to discuss your site, groundwater
+                requirements, drilling scope, and technical needs.
+              </p>
             </div>
+
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 text-amber-300 hover:text-white font-bold transition-colors"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0A1F38] px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-cyan-800"
             >
-              <span>Schedule Technical Consultation in Addis Ababa</span>
-              <ArrowRight className="w-4 h-4" />
+              Request a Consultation
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-        </div>
+        </section>
+
       </div>
-    </div>
+    </main>
   );
 }

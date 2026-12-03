@@ -3,11 +3,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
-import {
-  TWWD_CLIENT_PARTNERS,
-  TWWD_TESTIMONIALS,
-} from "@/lib/twwd-data";
 
 import {
   Reveal,
@@ -15,6 +12,8 @@ import {
 } from "@/components/MotionPrimitives";
 
 import { HydrogeologicalServicesGrid } from "@/components/HydrogeologicalServicesGrid";
+
+
 
 import {
   ShieldCheck,
@@ -25,7 +24,6 @@ import {
   Award,
   Clock,
   CheckCircle2,
-  FileText,
   Building2,
   MessageSquareText,
   PhoneCall,
@@ -208,11 +206,14 @@ export default function HomePage() {
                   }`}
                 aria-hidden="true"
               >
-                <img
+                <Image
                   src={slide.image}
                   alt=""
+                  fill
+                  priority={index === 0}
+                  sizes="100vw"
                   draggable={false}
-                  className={`h-full w-full object-cover brightness-110 saturate-[1.08] transition-transform duration-[3500ms] ease-out ${active ? "scale-105" : "scale-100"
+                  className={`object-cover brightness-110 saturate-[1.08] transition-transform duration-[3500ms] ease-out ${active ? "scale-105" : "scale-100"
                     }`}
                   style={{ objectPosition: slide.position }}
                 />
@@ -494,10 +495,9 @@ export default function HomePage() {
             </div>
           </Reveal>
 
+
           {/* Metric cards */}
-
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-
             {METRICS.map((metric, index) => {
               const Icon = metric.icon;
               const isGold = metric.accent === "gold";
@@ -510,59 +510,82 @@ export default function HomePage() {
                   duration={700}
                 >
                   <article
-                    className={`group flex h-full flex-col justify-between rounded-2xl border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${isGold
+                    className={`group relative h-full overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl sm:p-6 ${isGold
                       ? "border-[#C8A96B]/30 hover:border-[#C8A96B]"
-                      : "border-[#DCE8EC] hover:border-[#0F766E]/50"
+                      : "border-[#0F766E]/20 hover:border-[#0F766E]/60"
                       }`}
                   >
+                    {/* Top accent line */}
+                    <div
+                      className={`absolute left-0 top-0 h-1 w-full ${isGold
+                        ? "bg-gradient-to-r from-[#A18448] via-[#C8A96B] to-[#E8D7AF]"
+                        : "bg-gradient-to-r from-[#0F766E] via-[#22D3C5] to-[#A8F3E9]"
+                        }`}
+                    />
 
-                    <div className="mb-6 flex items-center justify-between">
-
+                    {/* Category and icon panel */}
+                    <div
+                      className={`mb-6 flex items-center justify-between rounded-xl border p-3 ${isGold
+                        ? "border-[#C8A96B]/20 bg-gradient-to-br from-[#FBF7ED] to-[#F4EBD7]"
+                        : "border-[#0F766E]/15 bg-gradient-to-br from-[#EAF8F6] to-[#DDF3EF]"
+                        }`}
+                    >
                       <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-xl border ${isGold
-                          ? "border-[#C8A96B]/25 bg-[#C8A96B]/10 text-[#A18448]"
-                          : "border-[#0F766E]/15 bg-[#0F766E]/10 text-[#0F766E]"
+                        className={`flex h-11 w-11 items-center justify-center rounded-xl shadow-sm ${isGold
+                          ? "bg-[#C8A96B] text-[#081C32]"
+                          : "bg-[#0F766E] text-white"
                           }`}
                       >
-                        <Icon className="h-6 w-6" />
+                        <Icon className="h-5 w-5" />
                       </div>
 
-                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                      <span
+                        className={`rounded-full border px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.13em] ${isGold
+                          ? "border-[#C8A96B]/30 bg-white/70 text-[#92743D]"
+                          : "border-[#0F766E]/20 bg-white/70 text-[#0F766E]"
+                          }`}
+                      >
                         {metric.category}
                       </span>
-
                     </div>
 
-                    <div>
+                    {/* Metric value */}
+                    <div
+                      className={`text-4xl font-black tracking-tight sm:text-[2.7rem] ${isGold ? "text-[#A18448]" : "text-[#0F766E]"
+                        }`}
+                    >
+                      <AnimatedCounter
+                        target={metric.value}
+                        suffix={metric.suffix}
+                      />
+                    </div>
 
-                      <div
-                        className={`text-4xl font-black tracking-tight ${isGold
-                          ? "text-[#A18448]"
-                          : "text-[#0A1F38]"
+                    {/* Metric title */}
+                    <h3 className="mt-3 text-sm font-extrabold leading-6 text-[#0A1F38]">
+                      {metric.label}
+                    </h3>
+
+                    {/* Supporting description */}
+                    <p className="mt-3 min-h-[60px] text-xs leading-6 text-slate-600">
+                      {metric.description}
+                    </p>
+
+                    {/* Bottom accent */}
+                    <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${isGold ? "bg-[#C8A96B]" : "bg-[#0F766E]"
                           }`}
-                      >
-                        <AnimatedCounter
-                          target={metric.value}
-                          suffix={metric.suffix}
-                        />
-                      </div>
-
-                      <h3 className="mt-2 text-sm font-bold text-[#0A1F38]">
-                        {metric.label}
-                      </h3>
-
-                      <p className="mt-3 border-t border-slate-100 pt-3 text-xs leading-6 text-slate-500">
-                        {metric.description}
-                      </p>
-
+                      />
+                      <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        TWWD Engineering
+                      </span>
                     </div>
-
                   </article>
                 </Reveal>
               );
             })}
-
           </div>
+
         </div>
       </section>
 
@@ -572,215 +595,132 @@ export default function HomePage() {
 
       <HydrogeologicalServicesGrid />
 
+
       {/* =====================================================
-          INSTITUTIONAL & COMMERCIAL EXPERIENCE
-      ===================================================== */}
+    WHY CHOOSE TWWD
+===================================================== */}
 
-      <section className="relative overflow-hidden bg-white py-16 sm:py-24">
-
-        <div className="pointer-events-none absolute -right-40 top-20 h-80 w-80 rounded-full bg-[#0F766E]/[0.05] blur-3xl" />
-
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <section className="relative overflow-hidden bg-[#F5F8FA] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
 
           <Reveal direction="up" delay={80}>
             <div className="mx-auto mb-12 max-w-3xl text-center">
 
               <span className={SECTION_PILL}>
-                <Building2 className="h-3.5 w-3.5" />
-                Institutional & Commercial Experience
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Why Choose TWWD
               </span>
 
               <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
-                Trusted Across Diverse Project Sectors
+                Groundwater Expertise You Can Rely On
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
-                Our project experience includes institutional
-                facilities, commercial developments, industrial
-                sites, religious institutions and real estate projects.
+              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+                Technical expertise, dedicated drilling equipment and
+                integrated groundwater services supporting projects
+                from investigation through well completion.
               </p>
 
             </div>
           </Reveal>
 
-          {/* Partner cards */}
+          {/*
+      Keep these six reasons concise on the homepage.
+      The dedicated Why Choose TWWD page will provide
+      the detailed technical evidence.
+    */}
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
-            {TWWD_CLIENT_PARTNERS.map((partner, index) => (
-              <Reveal
-                key={partner.id}
-                direction="up"
-                delay={index * 80}
-                duration={700}
-              >
-                <article
-                  className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${index % 2 === 0
-                    ? "border-[#DCE8EC] hover:border-[#0F766E]/50"
-                    : "border-[#E9DFC9] hover:border-[#C8A96B]/70"
-                    }`}
+            {[
+              {
+                number: "01",
+                title: "Grade One Contractor",
+                description:
+                  "Licensed for water well drilling and rehabilitation under contractor certificate WWDC/1/260.",
+                icon: ShieldCheck,
+              },
+              {
+                number: "02",
+                title: "Deep Drilling Capability",
+                description:
+                  "Drilling equipment specified for operations at depths of up to 750 metres.",
+                icon: Gauge,
+              },
+              {
+                number: "03",
+                title: "Integrated Technical Services",
+                description:
+                  "Hydrogeological investigation, geophysical logging, drilling and well testing.",
+                icon: Compass,
+              },
+              {
+                number: "04",
+                title: "Dedicated Equipment",
+                description:
+                  "Company-owned drilling machinery, compressors, pumps and diagnostic instruments.",
+                icon: Activity,
+              },
+              {
+                number: "05",
+                title: "Well Testing & Verification",
+                description:
+                  "Well development, pumping tests, water-level measurements and borehole inspection.",
+                icon: CheckCircle2,
+              },
+              {
+                number: "06",
+                title: "Project Experience",
+                description:
+                  "Completed production borehole projects across institutional, commercial and other sectors.",
+                icon: Award,
+              },
+            ].map((item, index) => {
+              const Icon = item.icon;
+
+              return (
+                <Reveal
+                  key={item.number}
+                  direction="up"
+                  delay={index * 80}
+                  duration={650}
                 >
+                  <article className="group h-full rounded-2xl border border-[#DCE8EC] bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0F766E]/40 hover:shadow-lg">
 
-                  {/* Top accent */}
+                    <div className="mb-5 flex items-center justify-between">
 
-                  <div
-                    className={`absolute left-0 top-0 h-1 w-full ${index % 2 === 0
-                      ? "bg-[#0F766E]"
-                      : "bg-[#C8A96B]"
-                      }`}
-                  />
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F766E]/15 bg-[#0F766E]/10 text-[#0F766E] transition-colors group-hover:bg-[#0F766E] group-hover:text-white">
+                        <Icon className="h-5 w-5" />
+                      </div>
 
-                  <div className="mb-5 flex items-center justify-between gap-3">
+                      <span className="font-mono text-xs font-bold tracking-widest text-slate-400">
+                        {item.number}
+                      </span>
 
-                    <span
-                      className={`rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider ${index % 2 === 0
-                        ? "bg-[#0F766E]/10 text-[#0F766E]"
-                        : "bg-[#C8A96B]/15 text-[#92733D]"
-                        }`}
-                    >
-                      {partner.tag}
-                    </span>
+                    </div>
 
-                    <CheckCircle2
-                      className={`h-5 w-5 shrink-0 ${index % 2 === 0
-                        ? "text-[#0F766E]"
-                        : "text-[#B08D4D]"
-                        }`}
-                    />
+                    <h3 className="text-base font-bold text-[#0A1F38]">
+                      {item.title}
+                    </h3>
 
-                  </div>
-
-                  <h3 className="text-base font-black leading-snug text-[#0A1F38] transition-colors group-hover:text-[#0F766E]">
-                    {partner.name}
-                  </h3>
-
-                  <p className="mt-2 text-xs font-semibold text-slate-500">
-                    {partner.sector}
-                  </p>
-
-                  <div className="mt-6 flex-1 border-t border-slate-100 pt-4">
-
-                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-                      Project Scope
-                    </span>
-
-                    <p className="mt-2 text-xs leading-6 text-slate-600">
-                      {partner.verifiedScope}
+                    <p className="mt-3 text-sm leading-7 text-slate-600">
+                      {item.description}
                     </p>
 
-                  </div>
-
-                </article>
-              </Reveal>
-            ))}
+                  </article>
+                </Reveal>
+              );
+            })}
 
           </div>
 
-          {/* Client references */}
 
-          {TWWD_TESTIMONIALS.length > 0 && (
-            <div className="mt-20">
-
-              <Reveal direction="up" delay={100}>
-                <div className="mb-10 text-center">
-
-                  <span className={SECTION_PILL}>
-                    <FileText className="h-3.5 w-3.5" />
-                    Client References
-                  </span>
-
-                  <h3 className="mt-4 text-2xl font-black text-[#0A1F38] sm:text-3xl">
-                    Project Experience & References
-                  </h3>
-
-                  <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-                    Selected project references highlighting the
-                    company's water-well engineering experience.
-                  </p>
-
-                </div>
-              </Reveal>
-
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-
-                {TWWD_TESTIMONIALS.map((item, index) => (
-                  <Reveal
-                    key={`${item.client}-${index}`}
-                    direction={index % 2 === 0 ? "left" : "right"}
-                    delay={index * 100}
-                  >
-                    <article className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#DCE8EC] bg-gradient-to-br from-white via-white to-[#F2F8F7] p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0F766E]/40 hover:shadow-xl sm:p-9">
-
-                      <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-[#0F766E]/[0.06] blur-2xl" />
-
-                      <div className="relative z-10">
-
-                        <div className="mb-6 flex items-center justify-between gap-3">
-
-                          <div className="flex items-center gap-2">
-
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C8A96B]/15">
-                              <FileText className="h-4 w-4 text-[#A18448]" />
-                            </div>
-
-                            <span className="text-xs font-bold uppercase tracking-wider text-[#0A1F38]">
-                              Client Reference
-                            </span>
-
-                          </div>
-
-                          <span className="rounded-full border border-[#0F766E]/15 bg-[#0F766E]/10 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-[#0F766E]">
-                            Project Record
-                          </span>
-
-                        </div>
-
-                        <blockquote className="text-sm leading-7 text-slate-700">
-                          “{item.quote}”
-                        </blockquote>
-
-                      </div>
-
-                      <div className="relative z-10 mt-8 flex flex-col justify-between gap-4 border-t border-[#DCE8EC] pt-5 sm:flex-row sm:items-end">
-
-                        <div>
-                          <h4 className="text-sm font-black text-[#0A1F38]">
-                            {item.client}
-                          </h4>
-
-                          <p className="mt-1 text-xs text-slate-500">
-                            {item.role}
-                          </p>
-                        </div>
-
-                        <div className="sm:text-right">
-
-                          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
-                            Project
-                          </span>
-
-                          <span className="mt-1 block text-xs text-slate-600">
-                            {item.projectHighlight}
-                          </span>
-
-                        </div>
-
-                      </div>
-
-                    </article>
-                  </Reveal>
-                ))}
-
-              </div>
-            </div>
-          )}
 
         </div>
       </section>
 
-      {/* =====================================================
-          FINAL CONSULTATION SECTION
-      ===================================================== */}
+
+
 
 
       {/* =====================================================

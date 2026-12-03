@@ -1,15 +1,18 @@
+
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import SafeImage from "@/components/SafeImage";
 import {
   TWWD_COMPANY_INFO,
   TWWD_LEADERSHIP,
-  TWWD_PILLARS,
-  TWWD_VISION_MISSION_VALUES,
 } from "@/lib/twwd-data";
-import { Reveal, cardHoverElevation } from "@/components/MotionPrimitives";
+
+import {
+  Reveal,
+  AnimatedCounter,
+  cardHoverElevation,
+} from "@/components/MotionPrimitives";
+
 import {
   ShieldCheck,
   Award,
@@ -23,739 +26,1102 @@ import {
   Video,
   FileCheck2,
   HardHat,
-  Sparkles,
   Building2,
   PhoneCall,
-  MapPin,
   Globe2,
+  Gauge,
+  Search,
   Wrench,
-  Layers,
-  Check,
 } from "lucide-react";
 
+/* =========================================================
+   PAGE DATA
+   Kept locally to avoid requiring additional data exports.
+========================================================= */
+
+const COMPANY_METRICS = [
+  {
+    target: 30,
+    suffix: "",
+    label: "Total Workforce",
+    description:
+      "A multidisciplinary workforce supporting drilling, hydrogeology, field operations and technical services.",
+    icon: Users,
+  },
+  {
+    target: 500,
+    suffix: "m",
+    label: "Deepest Completed Well",
+    description:
+      "A completed production borehole at Birhan Goah Real Estate.",
+    icon: Droplets,
+  },
+  {
+    target: 25,
+    suffix: "+",
+    label: "Project Experience",
+    description:
+      "Experience across institutional, commercial, religious and real estate projects.",
+    icon: Building2,
+  },
+  {
+    target: 24,
+    suffix: "/7",
+    label: "Field Operations",
+    description:
+      "Field operations organized around two 12-hour shifts.",
+    icon: Clock,
+  },
+];
+
+const ENGINEERING_CAPABILITIES = [
+  {
+    title: "Hydrogeological Investigation",
+    description:
+      "Groundwater assessment and geophysical investigation to support borehole siting and drilling decisions.",
+    icon: Search,
+  },
+  {
+    title: "Water Well Drilling",
+    description:
+      "Deep and shallow borehole construction using rotary mud and down-the-hole drilling methods.",
+    icon: Wrench,
+  },
+  {
+    title: "Well Development & Rehabilitation",
+    description:
+      "Appropriate mechanical, hydraulic and air-lift techniques for borehole development and rehabilitation.",
+    icon: Droplets,
+  },
+  {
+    title: "Testing & Inspection",
+    description:
+      "Pumping tests, water-level measurements and borehole camera inspection to assess well performance and condition.",
+    icon: FileCheck2,
+  },
+];
+
+const CLIENT_PARTNERS = [
+  {
+    name: "Ethiopian Airlines Group",
+    sector: "Aviation & Institutional",
+    scope: "One production borehole, executed to 360m against a 350m contract depth.",
+  },
+  {
+    name: "Birhan Goah Real Estate",
+    sector: "Real Estate",
+    scope: "Deep production borehole completed to 500m.",
+  },
+  {
+    name: "Tofik Mosque",
+    sector: "Religious Institution",
+    scope: "Water well drilling project at Filwuha, with a reported depth of 450m.",
+  },
+  {
+    name: "Sheger / Hamla-19 Project",
+    sector: "Development Project",
+    scope: "Water well drilling project with a reported depth of 420m.",
+  },
+  {
+    name: "Mulugeta Mekonnen Melese",
+    sector: "Real Estate",
+    scope: "Two deep water wells, each drilled to 350m, in Burayu.",
+  },
+  {
+    name: "Sampolo Food Complex",
+    sector: "Commercial & Industrial",
+    scope: "Two water wells with reported depths ranging from 300m to 350m.",
+  },
+  {
+    name: "Al Imran Mosque",
+    sector: "Religious Institution",
+    scope: "Borehole executed to 255m against a 250m contract depth at CMC Altad.",
+  },
+  {
+    name: "Kebena & Lentebur Hulegeb Business PLC",
+    sector: "Commercial",
+    scope: "Two water wells, each reported at 350m.",
+  },
+];
+
+const VISION_MISSION_VALUES = {
+  vision: {
+    title: "Our Vision",
+    statement:
+      "To contribute to sustainable groundwater development by becoming a trusted provider of professional water well drilling and related engineering services.",
+    points: [
+      "Support responsible groundwater development.",
+      "Build lasting professional relationships.",
+      "Strengthen technical capacity and service quality.",
+    ],
+  },
+  mission: {
+    title: "Our Mission",
+    statement:
+      "To provide dependable groundwater investigation, drilling, borehole development and testing services through appropriate technology, skilled personnel and responsible field practices.",
+    points: [
+      "Apply suitable methods to site and geological conditions.",
+      "Maintain professional and safe field operations.",
+      "Deliver technical services aligned with project requirements.",
+    ],
+  },
+  values: [
+    {
+      title: "Professionalism",
+      titleAm: "ሙያዊነት",
+      description:
+        "We value technical competence, accountability and professional conduct.",
+      icon: Award,
+    },
+    {
+      title: "Integrity",
+      titleAm: "ታማኝነት",
+      description:
+        "We aim to maintain transparency and honesty in our work and relationships.",
+      icon: ShieldCheck,
+    },
+    {
+      title: "Safety",
+      titleAm: "ደህንነት",
+      description:
+        "We promote safe working practices and responsible site management.",
+      icon: HardHat,
+    },
+    {
+      title: "Collaboration",
+      titleAm: "ትብብር",
+      description:
+        "We work with clients, technical teams and project stakeholders to meet project needs.",
+      icon: Users,
+    },
+  ],
+};
+
+const WELL_DEVELOPMENT_STEPS = [
+  {
+    number: "01",
+    title: "Chemical Treatment",
+    subtitle: "Where technically appropriate",
+    description:
+      "Suitable dispersing agents may be introduced when required to help loosen drilling-fluid residues and clay deposits around the borehole screen and gravel pack.",
+    equipment: "Chemical treatment and circulation equipment",
+  },
+  {
+    number: "02",
+    title: "Mechanical Surging",
+    subtitle: "Screen-zone agitation",
+    description:
+      "Controlled mechanical surging helps mobilize fine particles around the screened interval and improve communication between the aquifer and borehole.",
+    equipment: "Surge block and suitable lifting equipment",
+  },
+  {
+    number: "03",
+    title: "Compressed-Air Development",
+    subtitle: "Air-lift circulation",
+    description:
+      "Compressed air and air-lift techniques can agitate water inside the borehole and remove mobilized fine materials through controlled discharge.",
+    equipment: "Air compressor and air-lift assembly",
+  },
+  {
+    number: "04",
+    title: "Targeted Jetting",
+    subtitle: "Screen-zone cleaning",
+    description:
+      "Where suitable for the borehole construction, targeted water jetting helps remove accumulated fine materials from screen openings and surrounding gravel-pack zones.",
+    equipment: "Jetting assembly and circulation equipment",
+  },
+  {
+    number: "05",
+    title: "Pumping & Performance Testing",
+    subtitle: "Yield and recovery assessment",
+    description:
+      "Step-drawdown, constant-rate and recovery tests are selected according to project requirements to evaluate borehole performance.",
+    equipment: "Submersible test pumps and water-level instruments",
+  },
+];
+
+const SECTION_PILL =
+  "inline-flex items-center gap-2 rounded-full border border-[#0F766E]/15 bg-[#0F766E]/[0.07] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#0F766E]";
+
+/* =========================================================
+   ABOUT PAGE
+========================================================= */
+
 export default function AboutPage() {
-  const wellDevelopmentSteps = [
-    {
-      step: 1,
-      title: "Chemical Dispersal & 24-Hr STPP Soak",
-      subtitle: "Sodium Tri-polyphosphate (STPP) Infiltration",
-      desc: "Introduction of food-grade Sodium Tri-polyphosphate (STPP) solution into the aquifer zone, followed by a continuous 24-hour soaking period to chemically disperse bentonite mud cakes and clay binders adhering to borehole walls and gravel pack.",
-      tooling: "Chemical Dosing Unit & Circulation String",
-    },
-    {
-      step: 2,
-      title: "Mechanical Surging & Plunger Agitation",
-      subtitle: "Borehole Surge Block Cycling",
-      desc: "Deployment of heavy-duty close-tolerance surging plungers cycled vertically across the screen intervals. The resulting bidirectional hydraulic surging forces dispersed clay particles out of aquifer pore throats into the casing sump.",
-      tooling: "Close-Tolerance Surge Block & Wireline Winch",
-    },
-    {
-      step: 3,
-      title: "Compressed Air Surging & Air-Lift Evacuation",
-      subtitle: "High-Pressure Compressor Agitation",
-      desc: "Simultaneous high-pressure air-jetting and surging using our 1,350 CFM / 450 PSI compressor. Pressurized air pulses create rapid pressure oscillations that dislodge fine silts and evacuate them to the surface via open-ended discharge lines.",
-      tooling: "Atlas Copco 1,350 CFM / 450 PSI Compressor",
-    },
-    {
-      step: 4,
-      title: "Double-Tube Air-Lift & High-Velocity Jetting",
-      subtitle: "Targeted Screen Zone Washing",
-      desc: "Precision double-pipe air-lift string equipped with horizontal high-velocity rotating jet nozzles. Each 2-meter screen slot section is systematically washed until discharged water achieves zero suspended sand content (<1 ppm).",
-      tooling: "Rotating High-Pressure Jetting Nozzles",
-    },
-    {
-      step: 5,
-      title: "Full-Capacity Over-Pumping & Step Testing",
-      subtitle: "Turbidity Elimination & Stabilization",
-      desc: "Deep submersible test pumps operate at 120% to 150% of the calculated design yield. Over-pumping stabilizes the graded silica gravel envelope, eliminates residual turbidity, and establishes true laminar inflow before final drawdown testing.",
-      tooling: "PRAKASH 80 kW Submersible Test Pump",
-    },
-  ];
-
   return (
-    <div className="w-full min-h-screen bg-[#F8FAFC] pt-28 pb-20 sm:pt-36 sm:pb-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* =========================================================================
-            HEADER & EXECUTIVE OVERVIEW
-           ========================================================================= */}
-        <Reveal direction="up" delay={50}>
-          <div className="max-w-4xl mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0E7490]/10 text-[#0E7490] text-xs font-bold uppercase tracking-wider mb-4 border border-[#0E7490]/20">
-              <ShieldCheck className="w-4 h-4 text-[#D97706]" />
-              Federal Grade One Certified Contractor • WWDC/1/260
-            </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0A1F38] font-heading tracking-tight mb-4">
-              Corporate Engineering Profile
+    <main className="min-h-screen w-full overflow-hidden bg-[#F5F8FA] pt-28 pb-20 sm:pt-36 sm:pb-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+
+        {/* 1. COMPANY INTRODUCTION */}
+
+        <Reveal direction="up" delay={60}>
+          <section className="mb-16 max-w-4xl">
+            <span className={SECTION_PILL}>
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Grade One Water Well Drilling Contractor
+            </span>
+
+            <h1 className="mt-6 text-3xl font-black leading-tight tracking-tight text-[#0A1F38] sm:text-5xl lg:text-6xl">
+              About Tikur Wuha
+              <span className="mt-2 block bg-gradient-to-r from-[#0F766E] via-[#22A99B] to-[#B08D4D] bg-clip-text text-transparent">
+                Groundwater Engineering & Water Solutions
+              </span>
             </h1>
-            <p className="text-base sm:text-xl text-slate-700 leading-relaxed font-medium">
-              Established in July 2024 and headquartered in{" "}
-              <strong className="text-[#0A1F38]">
-                Addis Ababa, Bole Sub-City, Woreda 06, House No. New
-              </strong>
-              , Tikur Wuha Well Drilling and Related Work PLC is a certified Grade One General
-              Contractor registered under the Ethiopian Ministry of Water and Energy (Certificate No.{" "}
-              <strong className="text-[#D97706] font-mono">WWDC/1/260</strong>).
+
+            <p className="mt-6 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+              Tikur Wuha Well Drilling and Related Work PLC is an
+              Ethiopian groundwater engineering contractor providing
+              hydrogeological investigation, water well drilling,
+              borehole development, rehabilitation, pumping tests
+              and related technical services.
             </p>
-          </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#0F766E]/15 bg-white px-4 py-3 shadow-sm">
+                <ShieldCheck className="h-5 w-5 text-[#0F766E]" />
+                <span className="text-xs font-bold text-[#0A1F38]">
+                  Grade One Contractor
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#C8A96B]/30 bg-white px-4 py-3 shadow-sm">
+                <FileCheck2 className="h-5 w-5 text-[#A18448]" />
+                <span className="font-mono text-xs font-bold text-[#0A1F38]">
+                  {TWWD_COMPANY_INFO.licenseNo}
+                </span>
+              </div>
+            </div>
+          </section>
         </Reveal>
 
-        {/* =========================================================================
-            TRUST & PERFORMANCE METRICS
-           ========================================================================= */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
-          <Reveal direction="up" delay={100}>
-            <div
-              className={`bg-white p-6 rounded-3xl border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 ${cardHoverElevation}`}
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#0A1F38] text-cyan-300 flex items-center justify-center mb-4 shadow-sm">
-                <Users className="w-6 h-6 text-amber-400" />
-              </div>
-              <div className="text-3xl font-black text-[#0A1F38] font-heading">30 Staff</div>
-              <div className="text-xs font-bold text-[#0E7490] uppercase tracking-wider mt-0.5">
-                14 Technical Specialists
-              </div>
-              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                Senior drilling superintendents, hydrogeologists, geophysicists, and mud engineers deployed in 24/7 rotating crews.
+        {/* 2. COMPANY METRICS */}
+
+        <section className="mb-20">
+          <Reveal direction="up" delay={80}>
+            <div className="mx-auto mb-10 max-w-3xl text-center">
+              <span className={SECTION_PILL}>
+                <Activity className="h-3.5 w-3.5" />
+                Company at a Glance
+              </span>
+
+              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                Experience Supported by Technical Resources
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+                An overview of our workforce, project experience,
+                drilling achievements and field operations.
               </p>
             </div>
           </Reveal>
 
-          <Reveal direction="up" delay={180}>
-            <div
-              className={`bg-white p-6 rounded-3xl border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 ${cardHoverElevation}`}
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#0E7490] text-white flex items-center justify-center mb-4 shadow-sm">
-                <Award className="w-6 h-6 text-amber-300" />
-              </div>
-              <div className="text-3xl font-black text-[#0A1F38] font-heading">500m Deep</div>
-              <div className="text-xs font-bold text-[#0E7490] uppercase tracking-wider mt-0.5">
-                Deepest Executed Well
-              </div>
-              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                Birhan Goah Real Estate ultra-deep production borehole completed in Nov 2026 with 100% final client acceptance.
-              </p>
-            </div>
-          </Reveal>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {COMPANY_METRICS.map((metric, index) => {
+              const Icon = metric.icon;
 
-          <Reveal direction="up" delay={260}>
-            <div
-              className={`bg-white p-6 rounded-3xl border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 ${cardHoverElevation}`}
-            >
-              <div className="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center mb-4 shadow-sm">
-                <FileCheck2 className="w-6 h-6 text-emerald-200" />
-              </div>
-              <div className="text-3xl font-black text-[#0A1F38] font-heading">25+ Wells</div>
-              <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider mt-0.5">
-                Completed Production Wells
-              </div>
-              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                100% on-time completion record with zero contract non-performance claims or pending litigation across Ethiopia.
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal direction="up" delay={340}>
-            <div
-              className={`bg-white p-6 rounded-3xl border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 ${cardHoverElevation}`}
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#D97706] text-white flex items-center justify-center mb-4 shadow-sm">
-                <Clock className="w-6 h-6 text-white" />
-              </div>
-              <div className="text-3xl font-black text-[#0A1F38] font-heading">24/7 Shifts</div>
-              <div className="text-xs font-bold text-[#D97706] uppercase tracking-wider mt-0.5">
-                Two-Shift Field Operations
-              </div>
-              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                Rotational 12-hour day and night drilling crews maintaining continuous mud conditioning and rapid advancement.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-
-        {/* =========================================================================
-            COMPANY OVERVIEW & OFFICIAL CREDENTIALS
-           ========================================================================= */}
-        <Reveal direction="up" delay={100}>
-          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E2E8F0] shadow-sm mb-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-5">
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0E7490]">
-                  <HardHat className="w-4 h-4 text-[#D97706]" />
-                  Institutional Background & Capabilities
-                </div>
-                <h2 className="text-2xl sm:text-4xl font-black text-[#0A1F38] font-heading">
-                  Engineering Water Security Across Ethiopia
-                </h2>
-                <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
-                  Tikur Wuha Well Drilling and Related Work PLC was founded to meet Ethiopia's growing demand
-                  for dependable, engineered groundwater infrastructure. We provide full-lifecycle well solutions:
-                  scientific pre-drilling geophysics, heavy rotary/DTH excavation up to 750m, yield recovery rehabilitation,
-                  and solar/submersible electromechanical integration.
-                </p>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Registered under Certificate No. <strong className="text-[#D97706] font-mono">WWDC/1/260</strong>,
-                  our headquarters in Bole Sub-City Woreda 06 houses technical project engineering, hydrogeological archives,
-                  and mobile logistics management. We deploy company-owned drilling rigs and testing equipment to tap
-                  high-yielding aquifers beneath complex volcanic basalt and fault zones.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 text-xs sm:text-sm text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Grade One Contractor (WWDC/1/260)</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>750m Heavy Rig Depth Capacity</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>500m Deepest Executed Well (Birhan Goah)</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>25+ Completed Production Wells</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>30 Permanent Staff (14 Specialists)</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Zero Litigation & 100% On-Time Record</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 bg-[#0A1F38] text-white p-7 sm:p-9 rounded-3xl shadow-xl flex flex-col justify-between space-y-6">
-                <div>
-                  <span className="text-xs font-mono font-bold uppercase text-amber-400 tracking-wider">
-                    Official Entity Credentials
-                  </span>
-                  <h3 className="text-xl font-bold font-heading text-white mt-1 mb-4">
-                    Registry & Corporate Profile
-                  </h3>
-
-                  <div className="space-y-3 text-xs sm:text-sm text-slate-300">
-                    <div className="border-b border-white/10 pb-2">
-                      <span className="text-slate-400 text-[11px] block">Corporate Entity</span>
-                      <span className="font-semibold text-white">{TWWD_COMPANY_INFO.name}</span>
-                    </div>
-                    <div className="border-b border-white/10 pb-2">
-                      <span className="text-slate-400 text-[11px] block">Headquarters Address</span>
-                      <span className="font-semibold text-white">{TWWD_COMPANY_INFO.address}</span>
-                      <span className="text-cyan-300 text-xs block font-amharic mt-0.5">
-                        {TWWD_COMPANY_INFO.addressAm}
-                      </span>
-                    </div>
-                    <div className="border-b border-white/10 pb-2">
-                      <span className="text-slate-400 text-[11px] block">Executive Leadership</span>
-                      <span className="font-semibold text-amber-300">
-                        {TWWD_COMPANY_INFO.generalManager} (GM)
-                      </span>
-                      <span className="text-slate-300 text-xs block mt-0.5">
-                        {TWWD_COMPANY_INFO.deputyManager} (Deputy Manager)
-                      </span>
-                    </div>
-                    <div className="border-b border-white/10 pb-2">
-                      <span className="text-slate-400 text-[11px] block">Projects & Drilling Command</span>
-                      <span className="font-semibold text-cyan-300">
-                        {TWWD_COMPANY_INFO.projectsGeneralManager}
-                      </span>
-                      <span className="text-emerald-300 text-xs block mt-0.5">
-                        {TWWD_COMPANY_INFO.drillingSuperintendent}
-                      </span>
-                    </div>
-                    <div className="border-b border-white/10 pb-2">
-                      <span className="text-slate-400 text-[11px] block">License & Grade</span>
-                      <span className="font-bold text-amber-400 font-mono">
-                        {TWWD_COMPANY_INFO.licenseNo} • {TWWD_COMPANY_INFO.badge}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 text-[11px] block">Regulatory Authority</span>
-                      <span className="font-semibold text-cyan-200">{TWWD_COMPANY_INFO.ministry}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <Link
-                    href="/contact"
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#F59E0B] hover:to-[#D97706] text-white font-bold text-sm shadow-md transition-all group"
+              return (
+                <Reveal
+                  key={metric.label}
+                  direction="up"
+                  delay={index * 90}
+                  duration={700}
+                >
+                  <article
+                    className={`h-full rounded-2xl border border-[#DCE8EC] bg-white p-6 shadow-sm ${cardHoverElevation}`}
                   >
-                    <span>Request Engineering Review</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Reveal>
+                    <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl border border-[#0F766E]/20 bg-[#EAF7F5] text-[#0F766E]">
+                      <Icon className="h-5 w-5" />
+                    </div>
 
-        {/* =========================================================================
-            VISION, MISSION & CORE VALUES CARDS
-           ========================================================================= */}
-        <div className="mb-20">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0E7490]/10 text-[#0E7490] text-xs font-bold uppercase tracking-wider mb-3">
-              <Compass className="w-3.5 h-3.5" />
-              Strategic Foundation
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black text-[#0A1F38] font-heading tracking-tight">
-              Vision, Mission & Core Values
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Driven by engineering excellence, ethical governance, and a dedication to unlocking sustainable groundwater for Ethiopia.
-            </p>
-          </div>
+                    <div className="text-4xl font-black tracking-tight text-[#0F766E] sm:text-[2.7rem]">
+                      <AnimatedCounter
+                        target={metric.target}
+                        suffix={metric.suffix}
+                        duration={2200}
+                      />
+                    </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
-            {/* Vision Card */}
-            <Reveal direction="up" delay={100}>
-              <div
-                className={`bg-white rounded-3xl p-8 sm:p-10 border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 flex flex-col justify-between h-full ${cardHoverElevation}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="px-3.5 py-1 rounded-full bg-[#0E7490]/10 text-[#0E7490] text-xs font-bold uppercase font-mono">
-                      Strategic Horizon
-                    </span>
-                    <Sparkles className="w-5 h-5 text-amber-500" />
-                  </div>
-                  <h3 className="text-2xl font-black text-[#0A1F38] font-heading mb-1">
-                    {TWWD_VISION_MISSION_VALUES.vision.title}
-                  </h3>
-                  <span className="text-xs text-[#0E7490] font-semibold block mb-4">
-                    {TWWD_VISION_MISSION_VALUES.vision.titleAm}
-                  </span>
-                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-medium mb-6">
-                    "{TWWD_VISION_MISSION_VALUES.vision.statement}"
-                  </p>
-                  <p className="text-xs text-slate-500 leading-relaxed mb-6 italic font-amharic bg-[#F8FAFC] p-3 rounded-xl border border-slate-200">
-                    "{TWWD_VISION_MISSION_VALUES.vision.statementAm}"
-                  </p>
+                    <h3 className="mt-3 text-sm font-extrabold leading-6 text-[#0A1F38]">
+                      {metric.label}
+                    </h3>
 
-                  <div className="space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-700">
-                    {TWWD_VISION_MISSION_VALUES.vision.points.map((pt, pIdx) => (
-                      <div key={pIdx} className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-cyan-700 flex-shrink-0 mt-0.5" />
-                        <span>{pt}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Mission Card */}
-            <Reveal direction="up" delay={200}>
-              <div
-                className={`bg-white rounded-3xl p-8 sm:p-10 border border-[#E2E8F0] shadow-sm hover:border-amber-500/40 flex flex-col justify-between h-full ${cardHoverElevation}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="px-3.5 py-1 rounded-full bg-[#D97706]/10 text-[#D97706] text-xs font-bold uppercase font-mono">
-                      Operational Purpose
-                    </span>
-                    <Compass className="w-5 h-5 text-[#0E7490]" />
-                  </div>
-                  <h3 className="text-2xl font-black text-[#0A1F38] font-heading mb-1">
-                    {TWWD_VISION_MISSION_VALUES.mission.title}
-                  </h3>
-                  <span className="text-xs text-[#0E7490] font-semibold block mb-4">
-                    {TWWD_VISION_MISSION_VALUES.mission.titleAm}
-                  </span>
-                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-medium mb-6">
-                    "{TWWD_VISION_MISSION_VALUES.mission.statement}"
-                  </p>
-                  <p className="text-xs text-slate-500 leading-relaxed mb-6 italic font-amharic bg-[#F8FAFC] p-3 rounded-xl border border-slate-200">
-                    "{TWWD_VISION_MISSION_VALUES.mission.statementAm}"
-                  </p>
-
-                  <div className="space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-700">
-                    {TWWD_VISION_MISSION_VALUES.mission.points.map((pt, pIdx) => (
-                      <div key={pIdx} className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                        <span>{pt}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* 4 Core Values Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {TWWD_VISION_MISSION_VALUES.values.map((val, vIdx) => (
-              <Reveal key={val.title} direction="up" delay={vIdx * 80}>
-                <div
-                  className={`bg-[#0A1F38] text-white rounded-3xl p-6 border border-[#0E7490]/40 shadow-xl flex flex-col justify-between h-full ${cardHoverElevation}`}
-                >
-                  <div>
-                    <span className="text-[11px] font-mono text-cyan-300 uppercase font-bold block mb-1">
-                      Value 0{vIdx + 1}
-                    </span>
-                    <h4 className="text-lg font-bold text-white font-heading mb-0.5">
-                      {val.title}
-                    </h4>
-                    <span className="text-xs text-amber-400 font-amharic block mb-3">
-                      {val.titleAm}
-                    </span>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      {val.desc}
+                    <p className="mt-3 text-xs leading-6 text-slate-600">
+                      {metric.description}
                     </p>
-                  </div>
-                  <div className="pt-4 mt-4 border-t border-white/10 flex items-center gap-1.5 text-[11px] font-mono text-cyan-300">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Grade 1 Standard</span>
-                  </div>
+
+                    <div className="mt-5 h-1 w-12 rounded-full bg-[#C8A96B]" />
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3. COMPANY OVERVIEW */}
+
+        <Reveal direction="up" delay={80}>
+          <section className="mb-20 overflow-hidden rounded-3xl border border-[#DCE8EC] bg-white shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-12">
+              <div className="space-y-6 p-7 sm:p-10 lg:col-span-7 lg:p-12">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
+                  <HardHat className="h-4 w-4 text-[#B08D4D]" />
+                  Company Overview
+                </span>
+
+                <h2 className="text-2xl font-black leading-tight tracking-tight text-[#0A1F38] sm:text-4xl">
+                  Engineering Groundwater Solutions Across Ethiopia
+                </h2>
+
+                <p className="text-sm leading-7 text-slate-600 sm:text-base">
+                  Established in July 2024 and headquartered in
+                  Addis Ababa, Tikur Wuha Well Drilling and Related
+                  Work PLC provides services throughout the
+                  groundwater development process.
+                </p>
+
+                <p className="text-sm leading-7 text-slate-600 sm:text-base">
+                  Our work brings together hydrogeological
+                  investigation, geophysical logging, borehole
+                  construction, well development, pumping tests
+                  and borehole inspection. We select appropriate
+                  methods and equipment according to geological
+                  conditions, borehole design and project requirements.
+                </p>
+
+                <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2">
+                  {[
+                    "Grade One drilling contractor",
+                    "Drilling capacity up to 750 metres",
+                    "500m deepest completed well",
+                    "25+ project experience",
+                    "Multidisciplinary technical workforce",
+                    "Integrated groundwater services",
+                  ].map((item) => (
+                    <div
+                      key={item}
+                      className="flex items-start gap-2.5 text-xs font-semibold text-slate-700"
+                    >
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
                 </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
+              </div>
 
-        {/* =========================================================================
-            "WHY PARTNER WITH TIKUR WUHA" 4-PILLAR GRID
-           ========================================================================= */}
-        <div className="mb-20">
-          <div className="max-w-3xl mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#D97706]/10 text-[#D97706] text-xs font-bold uppercase tracking-wider mb-3">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Corporate Competitive Advantage
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black text-[#0A1F38] font-heading tracking-tight mb-4">
-              Why Partner With Tikur Wuha PLC
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Our 4 operational pillars guarantee technical accuracy, round-the-clock progress, and transparent contract delivery.
-            </p>
-          </div>
+              <div className="relative overflow-hidden bg-[#081C32] p-7 text-white sm:p-10 lg:col-span-5 lg:p-10">
+                <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#0F766E]/25 blur-3xl" />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {TWWD_PILLARS.map((pillar, pIdx) => (
-              <Reveal key={pillar.id} direction="up" delay={pIdx * 100}>
-                <div
-                  className={`bg-white rounded-3xl p-7 sm:p-9 border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 flex flex-col justify-between h-full ${cardHoverElevation}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="px-3 py-1 rounded-full bg-[#0E7490]/10 text-[#0E7490] text-xs font-mono font-bold">
-                        Pillar 0{pIdx + 1} • {pillar.tag}
+                <div className="relative">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#C8A96B]">
+                    Corporate Credentials
+                  </span>
+
+                  <h3 className="mt-3 text-2xl font-black">
+                    Company Profile
+                  </h3>
+
+                  <div className="mt-7 space-y-5 text-sm">
+                    <div className="border-b border-white/10 pb-4">
+                      <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Registered Company
                       </span>
-                      <span className="text-xs font-mono font-bold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                        {pillar.metric}
+                      <span className="font-semibold text-white">
+                        {TWWD_COMPANY_INFO.name}
                       </span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-black text-[#0A1F38] font-heading mb-1">
-                      {pillar.title}
-                    </h3>
-                    <span className="text-xs text-[#0E7490] font-semibold block mb-3">
-                      {pillar.titleAm}
-                    </span>
-                    <span className="text-xs font-mono font-semibold text-slate-500 block mb-4">
-                      {pillar.subtitle}
-                    </span>
+                    <div className="border-b border-white/10 pb-4">
+                      <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Headquarters
+                      </span>
+                      <span className="font-semibold text-white">
+                        {TWWD_COMPANY_INFO.address}
+                      </span>
+                    </div>
 
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
-                      {pillar.desc}
+                    <div className="border-b border-white/10 pb-4">
+                      <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        General Manager
+                      </span>
+                      <span className="font-semibold text-white">
+                        Mr. Abedela Ahmed Adem
+                      </span>
+                    </div>
+
+                    <div className="border-b border-white/10 pb-4">
+                      <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Projects General Manager
+                      </span>
+                      <span className="font-semibold text-cyan-200">
+                        Mr. Mohammed Jemal
+                      </span>
+                    </div>
+
+                    <div className="border-b border-white/10 pb-4">
+                      <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Contractor Certificate
+                      </span>
+                      <span className="font-mono font-bold text-[#E4CE9E]">
+                        {TWWD_COMPANY_INFO.licenseNo}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Registration Authority
+                      </span>
+                      <span className="font-semibold text-white">
+                        Ethiopian Construction Authority
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <Link
+                  href="/contact"
+                  className="group relative mt-8 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#C8A96B] px-5 py-3 text-sm font-bold text-[#081C32] transition-all hover:-translate-y-1 hover:bg-[#D8BD8B]"
+                >
+                  Request an Engineering Consultation
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
+            </div>
+          </section>
+        </Reveal>
+
+        {/* 4. TECHNICAL CAPABILITIES */}
+
+        <section className="mb-20">
+          <Reveal direction="up" delay={80}>
+            <div className="mx-auto mb-10 max-w-3xl text-center">
+              <span className={SECTION_PILL}>
+                <Gauge className="h-3.5 w-3.5" />
+                Our Technical Capabilities
+              </span>
+
+              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                Integrated Groundwater Services
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+                Technical services covering investigation,
+                borehole construction, development and performance
+                evaluation.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {ENGINEERING_CAPABILITIES.map((capability, index) => {
+              const Icon = capability.icon;
+
+              return (
+                <Reveal
+                  key={capability.title}
+                  direction="up"
+                  delay={index * 90}
+                >
+                  <article
+                    className={`h-full rounded-2xl border border-[#DCE8EC] bg-white p-6 shadow-sm ${cardHoverElevation}`}
+                  >
+                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#0F766E]/15 bg-[#EAF7F5] text-[#0F766E]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+
+                    <h3 className="text-base font-extrabold leading-6 text-[#0A1F38]">
+                      {capability.title}
+                    </h3>
+
+                    <p className="mt-3 text-xs leading-6 text-slate-600">
+                      {capability.description}
                     </p>
 
-                    <div className="space-y-2 bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200 text-xs">
-                      {pillar.bullets.map((b, bIdx) => (
-                        <div key={bIdx} className="flex items-start gap-2 text-slate-700">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7490] flex-shrink-0 mt-0.5" />
-                          <span>{b}</span>
+                    <div className="mt-5 h-1 w-10 rounded-full bg-[#C8A96B]" />
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 5. VISION, MISSION AND VALUES */}
+
+        <section className="mb-20">
+          <Reveal direction="up" delay={80}>
+            <div className="mx-auto mb-10 max-w-3xl text-center">
+              <span className={SECTION_PILL}>
+                <Compass className="h-3.5 w-3.5" />
+                Strategic Foundation
+              </span>
+
+              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                Vision, Mission & Core Values
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+                Our strategic direction is guided by responsible
+                engineering, professional conduct and sustainable
+                groundwater development.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {[
+              {
+                ...VISION_MISSION_VALUES.vision,
+                label: "Our Vision",
+                icon: Compass,
+                gold: false,
+              },
+              {
+                ...VISION_MISSION_VALUES.mission,
+                label: "Our Mission",
+                icon: Compass,
+                gold: true,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Reveal key={item.title} direction="up" delay={100}>
+                  <article className="h-full rounded-3xl border border-[#DCE8EC] bg-white p-7 shadow-sm sm:p-9">
+                    <div className="mb-6 flex items-center justify-between">
+                      <span className="rounded-full bg-[#0F766E]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
+                        {item.label}
+                      </span>
+
+                      <Icon className="h-5 w-5 text-[#C8A96B]" />
+                    </div>
+
+                    <h3 className="text-2xl font-black text-[#0A1F38]">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-5 text-sm leading-7 text-slate-700">
+                      {item.statement}
+                    </p>
+
+                    <div className="mt-6 space-y-3 border-t border-slate-100 pt-5">
+                      {item.points.map((point) => (
+                        <div
+                          key={point}
+                          className="flex items-start gap-2.5 text-xs leading-6 text-slate-700"
+                        >
+                          <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#0F766E]" />
+                          <span>{point}</span>
                         </div>
                       ))}
                     </div>
-                  </div>
-
-                  <div className="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-slate-400 font-mono">Bole HQ Operations</span>
-                    <Link
-                      href="/contact"
-                      className="text-[#D97706] font-bold hover:text-[#B45309] flex items-center gap-1"
-                    >
-                      <span>Inquire Partnership</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
-        </div>
 
-        {/* =========================================================================
-            LEADERSHIP & TECHNICAL SPECIALISTS SECTION (EXACT ORDER 1 TO 4)
-           ========================================================================= */}
-        <div className="mb-20">
-          <div className="max-w-3xl mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0E7490]/10 text-[#0E7490] text-xs font-bold uppercase tracking-wider mb-3">
-              <Users className="w-4 h-4 text-[#D97706]" />
-              Executive Governance & Technical Specialists
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {VISION_MISSION_VALUES.values.map((value, index) => {
+              const Icon = value.icon;
+
+              return (
+                <Reveal key={value.title} direction="up" delay={index * 80}>
+                  <article
+                    className={`flex h-full flex-col justify-between rounded-2xl border border-[#0F766E]/25 bg-[#081C32] p-6 text-white ${cardHoverElevation}`}
+                  >
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
+                        Core Value 0{index + 1}
+                      </span>
+
+                      <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#E4CE9E]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+
+                      <h3 className="mt-4 text-lg font-extrabold">
+                        {value.title}
+                      </h3>
+
+                      <span className="mt-1 block text-xs font-semibold text-[#E4CE9E]">
+                        {value.titleAm}
+                      </span>
+
+                      <p className="mt-4 text-xs leading-6 text-slate-300">
+                        {value.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Professional Commitment
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 6. PROJECT EXPERIENCE */}
+
+        <section className="relative mb-20 overflow-hidden rounded-3xl border border-[#DCE8EC] bg-white px-5 py-14 shadow-sm sm:px-8 sm:py-20">
+          <div className="pointer-events-none absolute -right-40 top-10 h-80 w-80 rounded-full bg-[#0F766E]/[0.06] blur-3xl" />
+
+          <div className="relative">
+            <Reveal direction="up" delay={80}>
+              <div className="mx-auto mb-12 max-w-3xl text-center">
+                <span className={SECTION_PILL}>
+                  <Building2 className="h-3.5 w-3.5" />
+                  Institutional & Commercial Experience
+                </span>
+
+                <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                  Project Experience Across Diverse Sectors
+                </h2>
+
+                <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+                  Our project experience includes institutional
+                  facilities, commercial developments, industrial
+                  sites, religious institutions and real estate
+                  projects.
+                </p>
+              </div>
+            </Reveal>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {CLIENT_PARTNERS.map((partner, index) => (
+                <Reveal
+                  key={partner.name}
+                  direction="up"
+                  delay={index * 70}
+                  duration={700}
+                >
+                  <article
+                    className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${index % 2 === 0
+                      ? "border-[#DCE8EC] hover:border-[#0F766E]/50"
+                      : "border-[#E9DFC9] hover:border-[#C8A96B]/70"
+                      }`}
+                  >
+                    <div
+                      className={`absolute left-0 top-0 h-1 w-full ${index % 2 === 0
+                        ? "bg-[#0F766E]"
+                        : "bg-[#C8A96B]"
+                        }`}
+                    />
+
+                    <div className="mb-5 flex items-center justify-between gap-3">
+                      <span className="rounded-lg bg-[#0F766E]/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#0F766E]">
+                        {partner.sector}
+                      </span>
+
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0F766E]" />
+                    </div>
+
+                    <h3 className="text-base font-black leading-snug text-[#0A1F38] transition-colors group-hover:text-[#0F766E]">
+                      {partner.name}
+                    </h3>
+
+                    <div className="mt-6 flex-1 border-t border-slate-100 pt-4">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+                        Project Scope
+                      </span>
+
+                      <p className="mt-2 text-xs leading-6 text-slate-600">
+                        {partner.scope}
+                      </p>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
             </div>
-            <h2 className="text-2xl sm:text-4xl font-black text-[#0A1F38] font-heading tracking-tight mb-4">
-              Leadership & Technical Specialists
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Structured in exact operational hierarchy, our leadership combines executive governance, operational logistics,
-              senior applied hydrogeology with 20+ years of experience, and master electromechanical drilling command.
-            </p>
-          </div>
 
-          {/* 4 Leadership Specialists in Exact Order */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 mb-10">
-            {TWWD_LEADERSHIP.map((leader, lIdx) => (
-              <Reveal key={leader.id} direction="up" delay={lIdx * 100}>
-                <div
-                  className={`bg-white rounded-3xl p-7 sm:p-9 border border-[#E2E8F0] shadow-sm hover:border-cyan-500/40 flex flex-col justify-between h-full ${cardHoverElevation}`}
+            <p className="mt-8 text-center text-[11px] leading-6 text-slate-500">
+              Project references and descriptions are presented
+              according to the company's available project records.
+            </p>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#0F766E] transition-colors hover:text-[#0A1F38]"
+              >
+                Explore More Project Experience
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. LEADERSHIP AND TECHNICAL TEAM */}
+
+        <section className="mb-20">
+          <Reveal direction="up" delay={80}>
+            <div className="mb-10 max-w-3xl">
+              <span className={SECTION_PILL}>
+                <Users className="h-3.5 w-3.5" />
+                Executive Governance & Technical Team
+              </span>
+
+              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                Leadership & Technical Specialists
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+                Our leadership and technical personnel bring
+                together company management, project coordination,
+                hydrogeological expertise and drilling operations.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mb-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {TWWD_LEADERSHIP.map((leader, index) => (
+              <Reveal key={leader.id} direction="up" delay={index * 90}>
+                <article
+                  className={`flex h-full flex-col justify-between rounded-2xl border border-[#DCE8EC] bg-white p-7 shadow-sm sm:p-8 ${cardHoverElevation}`}
                 >
                   <div>
-                    {/* Header with Initials Badge & Category */}
-                    <div className="flex items-center justify-between mb-5">
+                    <div className="mb-6 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0A1F38] to-[#0E7490] text-white flex items-center justify-center font-black text-xl shadow-md border border-cyan-400/30 font-mono">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#0F766E]/20 bg-gradient-to-br from-[#081C32] to-[#0F766E] font-mono text-xl font-black text-white shadow-sm">
                           {leader.initials}
                         </div>
+
                         <div>
-                          <span className="text-[11px] font-mono text-slate-400 uppercase font-bold block">
-                            Specialist 0{leader.order}
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Team Member {String(leader.order).padStart(2, "0")}
                           </span>
-                          <span className="text-xs font-bold text-[#0E7490]">
+
+                          <span className="mt-1 block text-xs font-bold text-[#0F766E]">
                             {leader.badge}
                           </span>
                         </div>
                       </div>
-                      <span className="px-3 py-1 rounded-full bg-[#0A1F38]/5 text-[#0A1F38] text-[11px] font-mono font-bold border border-slate-200">
+
+                      <span className="rounded-full border border-slate-200 bg-[#F5F8FA] px-3 py-1 text-[10px] font-bold text-[#0A1F38]">
                         {leader.category}
                       </span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-black text-[#0A1F38] font-heading mb-0.5">
+                    <h3 className="text-xl font-black text-[#0A1F38] sm:text-2xl">
                       {leader.name}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-2 mb-4">
-                      <span className="text-xs sm:text-sm font-mono font-bold uppercase text-[#D97706]">
+
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#B08D4D]">
                         {leader.title}
                       </span>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-xs font-bold text-[#0E7490] font-amharic">
-                        {leader.titleAm}
-                      </span>
+
+                      {leader.titleAm && (
+                        <>
+                          <span className="text-slate-300">•</span>
+                          <span className="text-xs font-semibold text-[#0F766E]">
+                            {leader.titleAm}
+                          </span>
+                        </>
+                      )}
                     </div>
 
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
+                    <p className="mt-5 text-xs leading-7 text-slate-600 sm:text-sm">
                       {leader.bio}
                     </p>
 
-                    {/* Verified Credentials Pills */}
-                    <div className="space-y-1.5 mb-5 bg-[#F8FAFC] p-3.5 rounded-xl border border-slate-200 text-xs">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                        Verified Credentials & Experience:
+                    <div className="mt-5 rounded-xl border border-slate-200 bg-[#F5F8FA] p-4">
+                      <span className="mb-3 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Credentials & Experience
                       </span>
-                      {leader.credentials.map((cred, cIdx) => (
-                        <div key={cIdx} className="flex items-start gap-2 text-slate-700">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0E7490] flex-shrink-0 mt-0.5" />
-                          <span>{cred}</span>
-                        </div>
-                      ))}
+
+                      <div className="space-y-2">
+                        {leader.credentials.map((credential, credentialIndex) => (
+                          <div
+                            key={credentialIndex}
+                            className="flex items-start gap-2 text-xs leading-6 text-slate-700"
+                          >
+                            <CheckCircle2 className="mt-1 h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
+                            <span>{credential}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
-                    <div className="flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                      <span>{leader.experience}</span>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                      <Award className="h-4 w-4 text-[#B08D4D]" />
+                      {leader.experience}
                     </div>
+
                     {leader.languages && (
-                      <div className="flex items-center gap-1 text-[11px] font-mono text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
-                        <Globe2 className="w-3 h-3" />
-                        <span>{leader.languages.join(" • ")}</span>
+                      <div className="flex items-center gap-1.5 rounded-lg border border-[#0F766E]/15 bg-[#0F766E]/5 px-2.5 py-1.5 text-[10px] font-semibold text-[#0F766E]">
+                        <Globe2 className="h-3.5 w-3.5" />
+                        {leader.languages.join(" • ")}
                       </div>
                     )}
                   </div>
-                </div>
+                </article>
               </Reveal>
             ))}
           </div>
 
-          {/* Technical Workforce & Operational Strengths Box */}
-          <div className="bg-[#0A1F38] text-white rounded-3xl p-8 sm:p-10 border border-[#0E7490]/40 shadow-xl">
-            <div className="mb-6 pb-6 border-b border-white/10">
-              <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider block mb-1">
-                Field Workforce & Operational Standards
+          {/* WORKFORCE */}
+
+          <div className="overflow-hidden rounded-3xl border border-[#0F766E]/25 bg-[#081C32] p-7 text-white shadow-xl sm:p-10">
+            <div className="mb-8 border-b border-white/10 pb-6">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#C8A96B]">
+                Field Workforce & Operations
               </span>
-              <h3 className="text-xl font-bold font-heading text-white">
-                Multidisciplinary Technical Specialists & Shift Rigor
+
+              <h3 className="mt-3 text-xl font-black sm:text-2xl">
+                Multidisciplinary Technical Workforce
               </h3>
+
+              <p className="mt-3 max-w-2xl text-xs leading-6 text-slate-300">
+                A coordinated workforce supporting drilling,
+                hydrogeological assessment, field logistics,
+                equipment operation and technical supervision.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-4">
-                <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider block mb-1">
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
                   Total Workforce
                 </span>
-                <div className="text-2xl sm:text-3xl font-black text-white font-heading">
-                  30 Staff
+                <div className="mt-2 text-3xl font-black">
+                  <AnimatedCounter target={30} duration={2200} />
                 </div>
-                <div className="text-xs text-amber-300 font-semibold mt-1">
-                  14 Technical Specialists
-                </div>
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                  Senior drilling superintendents, hydrogeologists, geophysicists, mud technicians, and heavy mechanics.
-                </p>
-              </div>
-
-              <div className="border-b md:border-b-0 lg:border-r border-white/10 pb-4 md:pb-0 lg:pr-4">
-                <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider block mb-1">
-                  Field Schedule
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-white font-heading">
-                  24/7 Operations
-                </div>
-                <div className="text-xs text-slate-300 font-semibold mt-1">
-                  Two 12-Hour Daily Shifts
-                </div>
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                  Rotational day and night technical crews ensure continuous borehole conditioning and faster completion.
-                </p>
-              </div>
-
-              <div className="border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-4">
-                <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider block mb-1">
-                  Project Reliability
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-heading">
-                  100% Rate
-                </div>
-                <div className="text-xs text-slate-300 font-semibold mt-1">
-                  On-Time Completion
-                </div>
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                  Every commissioned production borehole drilled, developed, and handed over to design specifications.
+                <p className="mt-2 text-xs leading-6 text-slate-300">
+                  Company workforce supporting field and office activities.
                 </p>
               </div>
 
               <div>
-                <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider block mb-1">
-                  Legal Standing
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
+                  Technical Personnel
                 </span>
-                <div className="text-2xl sm:text-3xl font-black text-amber-400 font-heading">
-                  Zero Claims
+                <div className="mt-2 text-3xl font-black text-[#E4CE9E]">
+                  <AnimatedCounter target={14} duration={2200} />
                 </div>
-                <div className="text-xs text-slate-300 font-semibold mt-1">
-                  Pristine Performance Record
+                <p className="mt-2 text-xs leading-6 text-slate-300">
+                  Technical specialists supporting engineering and field operations.
+                </p>
+              </div>
+
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
+                  Field Schedule
+                </span>
+                <div className="mt-2 text-3xl font-black">24/7</div>
+                <p className="mt-2 text-xs leading-6 text-slate-300">
+                  Field operations organized around two 12-hour shifts.
+                </p>
+              </div>
+
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
+                  Technical Focus
+                </span>
+                <div className="mt-2 text-xl font-black text-[#E4CE9E]">
+                  Integrated
                 </div>
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                  Zero contract disputes or non-performance penalties across all federal and private sector engagements.
+                <p className="mt-2 text-xs leading-6 text-slate-300">
+                  Hydrogeology, drilling, equipment and well testing.
                 </p>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* =========================================================================
-            5-STEP WELL DEVELOPMENT METHODOLOGY TIMELINE
-           ========================================================================= */}
-        <div className="bg-[#0A1F38] rounded-3xl p-8 sm:p-12 text-white shadow-xl mb-20 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#0E7490]/20 rounded-full blur-3xl pointer-events-none" />
+        {/* 8. WELL DEVELOPMENT METHODOLOGY */}
 
-          <div className="max-w-3xl mb-12 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 text-cyan-300 text-xs font-bold uppercase tracking-wider mb-3 border border-cyan-400/30">
-              <Droplets className="w-3.5 h-3.5 text-amber-400" />
-              Rigorous Hydrogeological Engineering
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black text-white font-heading tracking-tight mb-4">
-              5-Step Stepped Well Development Methodology
-            </h2>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Drilling through volcanic rock is only the first phase. To unlock maximum aquifer transmissivity
-              and guarantee sand-free water production for decades, Tikur Wuha strictly executes this sequential 5-step protocol on every borehole.
-            </p>
-          </div>
+        <section className="relative mb-20 overflow-hidden rounded-3xl border border-[#0F766E]/25 bg-[#081C32] p-6 text-white shadow-xl sm:p-10 lg:p-12">
+          <div className="pointer-events-none absolute -right-32 -top-24 h-80 w-80 rounded-full bg-[#0F766E]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-[#22D3C5]/10 blur-3xl" />
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 relative z-10">
-            {wellDevelopmentSteps.map((s) => (
-              <div
-                key={s.step}
-                className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 rounded-2xl p-5 transition-all flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0E7490] to-cyan-500 text-white font-black text-base flex items-center justify-center mb-4 shadow-lg group-hover:scale-105 transition-transform font-mono">
-                    0{s.step}
-                  </div>
-                  <h4 className="text-sm font-bold text-white mb-1 leading-snug">{s.title}</h4>
-                  <span className="text-[11px] font-mono font-semibold text-cyan-300 block mb-2">
-                    {s.subtitle}
-                  </span>
-                  <p className="text-xs text-slate-300 leading-relaxed mb-3">{s.desc}</p>
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono text-cyan-200/80 bg-white/5 p-2 rounded-lg border border-white/10 mb-2">
-                    <span className="font-bold text-amber-400 block">Tooling:</span> {s.tooling}
-                  </div>
-                  <div className="pt-2 border-t border-white/10 flex items-center gap-1.5 text-[10px] font-mono uppercase text-emerald-400 font-bold">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                    Phase 0{s.step} Certified
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300 relative z-10">
-            <div className="flex items-center gap-3">
-              <Video className="w-5 h-5 text-cyan-300" />
-              <span>
-                Verified via <strong>500m Color Downhole Camera</strong> prior to final client handover.
+          <div className="relative">
+            <div className="mb-10 max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#22D3C5]/20 bg-white/[0.06] px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
+                <Droplets className="h-3.5 w-3.5 text-[#C8A96B]" />
+                Borehole Development & Testing
               </span>
-            </div>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 text-cyan-300 hover:text-white font-bold transition-colors"
-            >
-              <span>View Completed Production Wells</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
 
-        {/* =========================================================================
-            BOTTOM CONSULTATION BANNER
-           ========================================================================= */}
-        <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#E2E8F0] shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-1">
-            <span className="text-xs font-mono font-bold text-[#D97706] uppercase tracking-wider block">
-              Direct Technical Consultation
-            </span>
-            <h3 className="text-xl sm:text-2xl font-black text-[#0A1F38] font-heading">
-              Have a Deep Well or Hydrogeological Project in Mind?
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-500">
-              Our Grade One team at Bole Sub-City Woreda 06, House No. New is available for immediate site surveys and BOQ preparation.
-            </p>
+              <h2 className="mt-5 text-2xl font-black leading-tight tracking-tight sm:text-4xl">
+                A Structured Approach to Well Development
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
+                Well development is an important stage of borehole
+                completion. Appropriate techniques are selected
+                according to borehole construction, geological
+                conditions, screen design and project specifications.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+              {WELL_DEVELOPMENT_STEPS.map((step, index) => (
+                <Reveal key={step.number} direction="up" delay={index * 80}>
+                  <article className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.05] p-5 transition-all duration-300 hover:border-[#22D3C5]/40 hover:bg-white/[0.09]">
+                    <div>
+                      <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl border border-[#22D3C5]/20 bg-[#0F766E] font-mono text-sm font-black text-white">
+                        {step.number}
+                      </div>
+
+                      <h3 className="text-sm font-extrabold leading-6 text-white">
+                        {step.title}
+                      </h3>
+
+                      <span className="mt-2 block text-[10px] font-bold uppercase tracking-wider text-[#22D3C5]">
+                        {step.subtitle}
+                      </span>
+
+                      <p className="mt-4 text-xs leading-6 text-slate-300">
+                        {step.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 border-t border-white/10 pt-4">
+                      <span className="mb-2 block text-[9px] font-bold uppercase tracking-wider text-[#C8A96B]">
+                        Typical Equipment
+                      </span>
+
+                      <p className="text-[11px] leading-5 text-slate-300">
+                        {step.equipment}
+                      </p>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+
+            <div className="mt-9 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-7 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
+                <Video className="h-5 w-5 shrink-0 text-[#22D3C5]" />
+                <p className="text-xs leading-6 text-slate-300">
+                  Borehole camera inspection supports visual
+                  assessment of accessible borehole conditions.
+                </p>
+              </div>
+
+              <Link
+                href="/projects"
+                className="inline-flex shrink-0 items-center gap-2 text-xs font-bold text-[#22D3C5] transition-colors hover:text-white"
+              >
+                Explore Project Experience
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/equipment"
-              className="px-6 py-3.5 rounded-xl border border-slate-300 hover:border-cyan-600 text-[#0A1F38] font-bold text-xs sm:text-sm transition-all"
-            >
-              Inspect Fleet Specs
-            </Link>
-            <Link
-              href="/contact"
-              className="px-6 py-3.5 rounded-xl bg-[#0E7490] hover:bg-[#0A1F38] text-white font-bold text-xs sm:text-sm shadow-md transition-all"
-            >
-              Contact Drilling Office
-            </Link>
+        </section>
+
+        {/* 9. QUALITY, SAFETY AND RESPONSIBILITY */}
+
+        <section className="mb-20">
+          <Reveal direction="up" delay={80}>
+            <div className="mb-8 max-w-3xl">
+              <span className={SECTION_PILL}>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Responsible Field Practices
+              </span>
+
+              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                Quality, Safety & Site Management
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+                Our field activities are guided by project
+                specifications, appropriate technical procedures
+                and responsible site practices.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                title: "Technical Supervision",
+                description:
+                  "Field coordination, drilling progress monitoring and technical reporting.",
+                icon: Gauge,
+              },
+              {
+                title: "Workplace Safety",
+                description:
+                  "Use of appropriate personal protective equipment, site demarcation and controlled access.",
+                icon: HardHat,
+              },
+              {
+                title: "Borehole Protection",
+                description:
+                  "Appropriate wellhead protection and sanitary completion practices according to project requirements.",
+                icon: ShieldCheck,
+              },
+            ].map((item, index) => {
+              const Icon = item.icon;
+
+              return (
+                <Reveal key={item.title} direction="up" delay={index * 80}>
+                  <article
+                    className={`h-full rounded-2xl border border-[#DCE8EC] bg-white p-6 shadow-sm ${cardHoverElevation}`}
+                  >
+                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF7F5] text-[#0F766E]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+
+                    <h3 className="text-base font-extrabold text-[#0A1F38]">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-3 text-xs leading-6 text-slate-600">
+                      {item.description}
+                    </p>
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
-        </div>
+        </section>
+
+        {/* 10. FINAL CONSULTATION */}
+
+        <section className="relative overflow-hidden rounded-3xl border border-[#DCE8EC] bg-white p-7 shadow-sm sm:p-10">
+          <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-[1fr_auto]">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#B08D4D]">
+                <Compass className="h-4 w-4" />
+                Engineering Consultation
+              </span>
+
+              <h2 className="mt-4 text-2xl font-black leading-tight tracking-tight text-[#0A1F38] sm:text-3xl">
+                Planning a Groundwater Development Project?
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Contact our team to discuss your project requirements,
+                groundwater investigation needs and water well
+                drilling objectives.
+              </p>
+            </div>
+
+            <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:flex-col">
+              <Link
+                href="/contact"
+                className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-[#0F766E] px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-[#115E59]"
+              >
+                Contact Our Team
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+
+              <a
+                href={`tel:${TWWD_COMPANY_INFO.primaryPhone.replace(/\s/g, "")}`}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#DCE8EC] bg-[#F5F8FA] px-6 py-3.5 text-sm font-bold text-[#0A1F38] transition-all hover:border-[#0F766E]/40 hover:bg-[#EAF7F5]"
+              >
+                <PhoneCall className="h-4 w-4 text-[#0F766E]" />
+                Call Our Team
+              </a>
+            </div>
+          </div>
+        </section>
+
       </div>
-    </div>
+    </main>
   );
 }

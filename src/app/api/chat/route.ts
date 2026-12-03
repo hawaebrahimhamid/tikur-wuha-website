@@ -333,7 +333,7 @@ function generateGroundedResponse(userQuery: string, language: "en" | "am"): str
     if (language === "am") {
       return (
         "የጥቁር ውሃ የውሃ ጉድጓድ ቁፋሮ ዋና መ/ቤት ይፋዊ አድራሻ እና የመገናኛ መንገዶች፡\n\n" +
-        `• አድራሻ፡ ${TWWD_COMPANY_INFO.addressAm} (${TWWD_COMPANY_INFO.address})\n` +
+        `• አድራሻ፡ ${TWWD_COMPANY_INFO.address} (${TWWD_COMPANY_INFO.address})\n` +
         `• ስልክ (ጥሪዎች)፡ ${TWWD_COMPANY_INFO.primaryPhone} | ${TWWD_COMPANY_INFO.secondaryPhone}\n` +
         `• ዋትስአፕ (WhatsApp)፡ ${TWWD_COMPANY_INFO.whatsAppPhone} (${TWWD_COMPANY_INFO.whatsAppLink})\n` +
         `• ኢሜይል፡ ${TWWD_COMPANY_INFO.email}\n` +
@@ -396,7 +396,10 @@ export async function POST(req: NextRequest) {
       backend: "embedded-twwd-kb",
       company: TWWD_COMPANY_INFO.name,
       certificate: TWWD_COMPANY_INFO.licenseNo,
-      phones: TWWD_COMPANY_INFO.phones,
+      phones: [
+        TWWD_COMPANY_INFO.primaryPhone,
+        TWWD_COMPANY_INFO.secondaryPhone,
+      ],
       email: TWWD_COMPANY_INFO.email,
     });
   } catch (error) {
