@@ -1,6 +1,9 @@
 
 "use client";
 
+import { TWWD_TESTIMONIALS } from "@/lib/twwd-data";
+import { HeroVideoBackground } from
+  "@/components/HeroVideoBackground";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -35,19 +38,21 @@ import {
    HERO SLIDER DATA
 ========================================================= */
 
+
+
 const HERO_SLIDES = [
   {
     id: "drilling",
-    image: "/images/services/t5-rig.jpg",
+    video: "/videos/pro7.mp4",
     title: "Advanced Water Well Drilling",
     description:
       "Deep and shallow borehole construction using rotary mud and DTH drilling methods.",
     badge: "Up to 750m Drilling Capacity",
-    position: "center 38%",
+    position: "center 95%",
   },
   {
     id: "investigation",
-    image: "/images/services/d2-field-site.png",
+    video: "/videos/pro3.mp4",
     title: "Scientific Groundwater Investigation",
     description:
       "Hydrogeological assessment and geophysical logging to support informed drilling decisions.",
@@ -56,7 +61,7 @@ const HERO_SLIDES = [
   },
   {
     id: "development",
-    image: "/images/services/tw2-blowout.png",
+    video: "/videos/pro2.mp4",
     title: "Borehole Development & Testing",
     description:
       "Professional well development, air-lift cleaning and aquifer pumping tests.",
@@ -65,7 +70,7 @@ const HERO_SLIDES = [
   },
   {
     id: "water",
-    image: "/images/services/tw3-solar-flow.jpg",
+    video: "/videos/pro6.mp4",
     title: "Integrated Water Engineering",
     description:
       "Practical water-well solutions designed around site conditions and water requirements.",
@@ -73,6 +78,7 @@ const HERO_SLIDES = [
     position: "center 45%",
   },
 ];
+
 
 /* =========================================================
    COMPANY PERFORMANCE METRICS
@@ -141,7 +147,7 @@ const SECTION_PILL =
 
 export default function HomePage() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const testimonials = TWWD_TESTIMONIALS ?? [];
 
   /* Move to the next slide */
 
@@ -161,15 +167,13 @@ export default function HomePage() {
     );
   }, []);
 
-  /* Automatic slider */
+  /* Automatic slider — continuous rotation */
 
   useEffect(() => {
-    if (isPaused) return;
-
     const interval = window.setInterval(nextSlide, 4500);
 
     return () => window.clearInterval(interval);
-  }, [isPaused, nextSlide]);
+  }, [nextSlide]);
 
   /* Open the global AI assistant */
 
@@ -186,13 +190,12 @@ export default function HomePage() {
 
       <section
         className="relative isolate flex min-h-[calc(100svh-5rem)] items-start overflow-hidden bg-[#081C32] pb-24 pt-28 sm:pt-32 lg:pt-28"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
         aria-label="Tikur Wuha company introduction"
       >
 
-        {/* Background image slider */}
 
+
+        {/* Background video slider */}
         <div className="absolute inset-0 overflow-hidden">
           {HERO_SLIDES.map((slide, index) => {
             const active = index === currentSlide;
@@ -206,31 +209,30 @@ export default function HomePage() {
                   }`}
                 aria-hidden="true"
               >
-                <Image
-                  src={slide.image}
-                  alt=""
-                  fill
-                  priority={index === 0}
-                  sizes="100vw"
-                  draggable={false}
-                  className={`object-cover brightness-110 saturate-[1.08] transition-transform duration-[3500ms] ease-out ${active ? "scale-105" : "scale-100"
-                    }`}
-                  style={{ objectPosition: slide.position }}
+                <HeroVideoBackground
+                  src={slide.video}
+                  active={active}
+                  paused={false}
+                  position={slide.position}
                 />
               </div>
             );
           })}
         </div>
 
-        {/* Background overlay */}
+
+
+
+        {/* Background overlay - balanced video visibility and text contrast */}
 
         <div
           className="absolute inset-0 z-[1]"
           style={{
             background:
-              "linear-gradient(105deg, rgba(5,22,40,0.86) 0%, rgba(8,28,50,0.76) 48%, rgba(8,55,61,0.48) 100%)",
+              "linear-gradient(105deg, rgba(5,22,40,0.68) 0%, rgba(8,28,50,0.48) 48%, rgba(8,55,61,0.22) 100%)",
           }}
         />
+
 
         {/* Subtle professional hero lighting */}
         <div
@@ -596,13 +598,17 @@ export default function HomePage() {
       <HydrogeologicalServicesGrid />
 
 
+
+
       {/* =====================================================
     WHY CHOOSE TWWD
 ===================================================== */}
 
-      <section className="relative overflow-hidden bg-[#F5F8FA] py-16 sm:py-20">
+      <section className="relative overflow-hidden bg-white py-16 sm:py-20">
+
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
 
+          {/* Centered heading */}
           <Reveal direction="up" delay={80}>
             <div className="mx-auto mb-12 max-w-3xl text-center">
 
@@ -611,25 +617,22 @@ export default function HomePage() {
                 Why Choose TWWD
               </span>
 
-              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
-                Groundwater Expertise You Can Rely On
+              <h2 className="mt-5 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                Your Trusted Groundwater
+                <span className="block text-[#0F766E]">
+                  Engineering Partner
+                </span>
               </h2>
 
-              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
-                Technical expertise, dedicated drilling equipment and
-                integrated groundwater services supporting projects
-                from investigation through well completion.
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
+                Professional expertise, specialized equipment and
+                reliable groundwater solutions.
               </p>
 
             </div>
           </Reveal>
 
-          {/*
-      Keep these six reasons concise on the homepage.
-      The dedicated Why Choose TWWD page will provide
-      the detailed technical evidence.
-    */}
-
+          {/* Six equal capability cards */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
             {[
@@ -637,14 +640,16 @@ export default function HomePage() {
                 number: "01",
                 title: "Grade One Contractor",
                 description:
-                  "Licensed for water well drilling and rehabilitation under contractor certificate WWDC/1/260.",
+                  "Licensed for water well drilling and rehabilitation under certificate WWDC/1/260.",
+                detail: "Licensed capability",
                 icon: ShieldCheck,
               },
               {
                 number: "02",
                 title: "Deep Drilling Capability",
                 description:
-                  "Drilling equipment specified for operations at depths of up to 750 metres.",
+                  "Specialized PRD drilling rig with a specified maximum capacity of up to 750 metres.",
+                detail: "Up to 750m capacity",
                 icon: Gauge,
               },
               {
@@ -652,13 +657,15 @@ export default function HomePage() {
                 title: "Integrated Technical Services",
                 description:
                   "Hydrogeological investigation, geophysical logging, drilling and well testing.",
+                detail: "Complete service coverage",
                 icon: Compass,
               },
               {
                 number: "04",
                 title: "Dedicated Equipment",
                 description:
-                  "Company-owned drilling machinery, compressors, pumps and diagnostic instruments.",
+                  "Drilling machinery, air compressors, pumping equipment and diagnostic instruments.",
+                detail: "Specialized resources",
                 icon: Activity,
               },
               {
@@ -666,13 +673,15 @@ export default function HomePage() {
                 title: "Well Testing & Verification",
                 description:
                   "Well development, pumping tests, water-level measurements and borehole inspection.",
+                detail: "Technical verification",
                 icon: CheckCircle2,
               },
               {
                 number: "06",
                 title: "Project Experience",
                 description:
-                  "Completed production borehole projects across institutional, commercial and other sectors.",
+                  "Completed borehole projects across institutional, commercial and other sectors.",
+                detail: "Project references",
                 icon: Award,
               },
             ].map((item, index) => {
@@ -685,11 +694,12 @@ export default function HomePage() {
                   delay={index * 80}
                   duration={650}
                 >
-                  <article className="group h-full rounded-2xl border border-[#DCE8EC] bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0F766E]/40 hover:shadow-lg">
+                  <article className="group relative flex h-full min-h-[245px] flex-col rounded-2xl border border-[#DCE8EC] bg-[#F5F8FA] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0F766E]/40 hover:bg-white hover:shadow-xl">
 
-                    <div className="mb-5 flex items-center justify-between">
+                    {/* Card header */}
+                    <div className="flex items-center justify-between">
 
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F766E]/15 bg-[#0F766E]/10 text-[#0F766E] transition-colors group-hover:bg-[#0F766E] group-hover:text-white">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#0F766E]/15 bg-white text-[#0F766E] shadow-sm transition-all duration-300 group-hover:bg-[#0F766E] group-hover:text-white">
                         <Icon className="h-5 w-5" />
                       </div>
 
@@ -699,13 +709,29 @@ export default function HomePage() {
 
                     </div>
 
-                    <h3 className="text-base font-bold text-[#0A1F38]">
-                      {item.title}
-                    </h3>
+                    {/* Card content */}
+                    <div className="mt-6 flex-1">
 
-                    <p className="mt-3 text-sm leading-7 text-slate-600">
-                      {item.description}
-                    </p>
+                      <h3 className="text-base font-extrabold text-[#0A1F38]">
+                        {item.title}
+                      </h3>
+
+                      <p className="mt-3 text-sm leading-7 text-slate-600">
+                        {item.description}
+                      </p>
+
+                    </div>
+
+                    {/* Card footer */}
+                    <div className="mt-6 flex items-center gap-2 border-t border-[#DCE8EC] pt-4">
+
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#C8A96B]" />
+
+                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
+                        {item.detail}
+                      </span>
+
+                    </div>
 
                   </article>
                 </Reveal>
@@ -714,11 +740,98 @@ export default function HomePage() {
 
           </div>
 
-
-
         </div>
       </section>
 
+
+
+      {/* =====================================================
+    CLIENT TESTIMONIALS
+===================================================== */}
+
+      {testimonials.length > 0 && (
+        <section className="relative overflow-hidden bg-white py-16 sm:py-20">
+
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+
+            <Reveal direction="up" delay={80}>
+              <div className="mx-auto mb-10 max-w-3xl text-center">
+
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#C8A96B]/30 bg-[#C8A96B]/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#92743D]">
+                  <MessageSquareText className="h-3.5 w-3.5" />
+                  Client Feedback
+                </span>
+
+                <h2 className="mt-4 text-2xl font-black tracking-tight text-[#0A1F38] sm:text-4xl">
+                  Trusted Through Project Experience
+                </h2>
+
+                <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+                  Feedback and project references shared by our
+                  clients and project partners.
+                </p>
+
+              </div>
+            </Reveal>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+              {testimonials.slice(0, 2).map((testimonial, index) => (
+                <Reveal
+                  key={`${testimonial.client}-${index}`}
+                  direction="up"
+                  delay={index * 120}
+                  duration={650}
+                >
+                  <article className="flex h-full flex-col justify-between rounded-2xl border border-[#DCE8EC] bg-[#F8FAFC] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0F766E]/40 hover:shadow-lg sm:p-8">
+
+                    <div>
+
+                      <MessageSquareText className="mb-5 h-8 w-8 text-[#0F766E]" />
+
+                      <blockquote className="text-sm leading-7 text-slate-700 sm:text-base">
+                        “{testimonial.quote}”
+                      </blockquote>
+
+                    </div>
+
+                    <div className="mt-7 border-t border-slate-200 pt-5">
+
+                      <p className="font-bold text-[#0A1F38]">
+                        {testimonial.client}
+                      </p>
+
+                      {testimonial.role && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          {testimonial.role}
+                        </p>
+                      )}
+
+                      {testimonial.location && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          {testimonial.location}
+                        </p>
+                      )}
+
+                      {(testimonial.projectReference ||
+                        testimonial.projectHighlight) && (
+                          <p className="mt-3 text-xs font-semibold text-[#92743D]">
+                            {testimonial.projectReference ||
+                              testimonial.projectHighlight}
+                          </p>
+                        )}
+
+                    </div>
+
+                  </article>
+                </Reveal>
+              ))}
+
+            </div>
+
+          </div>
+        </section>
+      )}
 
 
 

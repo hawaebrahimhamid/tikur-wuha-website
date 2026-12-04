@@ -230,9 +230,21 @@ export default function ProjectsPage() {
   const projects = TWWD_PROJECTS ?? [];
   const testimonials = TWWD_TESTIMONIALS ?? [];
 
-  const flagshipProjects = projects
-    .filter((project) => project.status !== "upcoming")
-    .slice(0, 6);
+  const FEATURED_PROJECT_IDS = [
+  "birhan-goah-real-estate",
+  "tofik-mosque-filwuha",
+  "sheger-hamla-19",
+  "ethiopian-airlines-hq",
+  "burayu-wells-1",
+  "sululta-sampolo",
+];
+
+const flagshipProjects = FEATURED_PROJECT_IDS
+  .map((id) => projects.find((project) => project.id === id))
+  .filter(
+    (project): project is ProjectItem =>
+      project !== undefined && project.status !== "upcoming"
+  );
 
   const deepestProject = projects.length
     ? Math.max(...projects.map(getDepthValue))

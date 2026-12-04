@@ -107,7 +107,7 @@ export const TWWD_LEADERSHIP: LeadershipMember[] = [
     ],
     bio: "Leads corporate strategy, governance and institutional partnerships, guiding the company's business direction and engagement with public and private sector clients.",
     experience:
-      "Executive leadership and business enterprise management.",
+      "20+ years in executive leadership and business enterprise management.",
   },
   {
     id: "esmael-oumer",
@@ -125,7 +125,7 @@ export const TWWD_LEADERSHIP: LeadershipMember[] = [
     ],
     bio: "Oversees administrative operations, procurement, financial coordination and equipment logistics, supporting the company's continuous two-shift field operations.",
     experience:
-      "10+ years in operational administration and supply-chain logistics.",
+      "15+ years in operational administration and supply-chain logistics.",
   },
   {
     id: "mohammed-jemal",
@@ -184,7 +184,7 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     category: "ultra-deep",
     geology: "Dense basaltic lava sheets, fractured ignimbrite & deep confined aquifer",
     description:
-      "Our deepest executed production well to date. Engineered through massive tertiary basalt layers using mud rotary and DTH percussion to 500m depth. Completed with high-grade API casing, calibrated gravel packing, and a continuous 72-hour pumping test achieving 100% final client acceptance.",
+      "A 500m production borehole drilled through deep basalt formations using mud rotary and DTH techniques.",
     badge: "500m Deepest Executed Well",
     highlight: true,
     completionDate: "November 2026",
@@ -200,7 +200,7 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     category: "ultra-deep",
     geology: "Thermal fault zone, fractured ignimbrite & hot basalt strata",
     description:
-      "Ultra-deep hydrogeological engineering through complex geothermal aquifers. Successfully designed and constructed using heavy API casing and temperature-rated stainless screens for continuous community ablution.",
+      "A 450m borehole engineered through complex geothermal formations to support community water needs.",
     badge: "450m Geothermal / Ultra-Deep",
     highlight: true,
     completionDate: "2025",
@@ -216,7 +216,7 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     category: "ultra-deep",
     geology: "Deep volcanic basalt with interbedded paleosol formations",
     description:
-      "Drilled to provide municipal water security for expanding urban sectors. Conducted 72-hour continuous pumping tests demonstrating exceptional sustainable yield with rapid aquifer recovery.",
+      "A 420m production borehole developed to strengthen municipal water supply in the Sheger City area.",
     badge: "420m Municipal Production",
     highlight: true,
     completionDate: "2025",
@@ -232,7 +232,7 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     category: "commercial",
     geology: "Consolidated scoria, basaltic lava flows & volcanic tuff",
     description:
-      "Strategic water security borehole drilled inside a high-security aviation headquarters perimeter. Completed with zero airfield interference and pristine chemical water parameters.",
+      "A 360m strategic borehole developed to support water security at Ethiopian Airlines headquarters.",
     badge: "360m Aviation Security",
     highlight: true,
     completionDate: "2025",
@@ -248,7 +248,7 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     category: "ultra-deep",
     geology: "Stratified fractured basalt and vesicular scoria aquifers",
     description:
-      "First of twin deep production wells drilled concurrently using 24/7 two-shift operations to deliver high-capacity industrial discharge for major manufacturing parks.",
+      "A 350m production well drilled to support industrial water supply in Burayu.",
     badge: "350m Industrial Well",
     highlight: false,
   },
@@ -276,7 +276,7 @@ export const TWWD_PROJECTS: ProjectItem[] = [
     category: "commercial",
     geology: "Highland basalt flows, pyroclastic tuff & fractured aquifers",
     description:
-      "High-yield food-grade production borehole meeting rigorous microbiological and mineral standards for food processing and bottling operations.",
+      "A 350m production borehole developed to meet the water requirements of the Sampolo Food Complex.",
     badge: "350m Agro-Industrial",
     highlight: false,
   },
