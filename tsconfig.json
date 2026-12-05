@@ -1,3 +1,4 @@
+
 {
   "compilerOptions": {
     "target": "ES2017",
@@ -19,8 +20,7 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "lucide-react": ["./src/components/icons"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [
