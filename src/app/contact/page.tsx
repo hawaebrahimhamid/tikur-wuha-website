@@ -1,74 +1,100 @@
+
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { TWWD_COMPANY_INFO } from "@/lib/twwd-data";
-import { Reveal, cardHoverElevation } from "@/components/MotionPrimitives";
+import { Reveal } from "@/components/MotionPrimitives";
 import {
   MapPin,
   Phone,
   Mail,
   Clock,
-  ShieldCheck,
   Send,
+  MessageSquareText,
+  ArrowRight,
+  ShieldCheck,
   CheckCircle2,
   AlertCircle,
-  MessageSquareText,
-  Building2,
-  ArrowRight,
-  ExternalLink,
   Droplets,
-  RotateCcw,
+  Building2,
+  ExternalLink,
 } from "lucide-react";
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
   const [validationError, setValidationError] = useState("");
+
   const [formData, setFormData] = useState({
     clientName: "",
     organization: "",
     phone: "",
     email: "",
     location: "",
-    projectCategory: "Commercial & Industrial",
     targetDepth: "350m",
-    requiredService: "02 Deep & Shallow Borehole Drilling (Mud Rotary & DTH)",
+    requiredService:
+      "02 Deep & Shallow Borehole Drilling (Mud Rotary & DTH)",
     notes: "",
   });
 
+  const updateField = (
+    field: keyof typeof formData,
+    value: string
+  ) => {
+    setFormData((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
+
   const generateWhatsAppMessage = () => {
-    return (
-      `Hello TIKUR WUHA Well Drilling PLC,\n\n` +
-      `I would like to request an official drilling consultation & project scoping:\n\n` +
-      `• Client Name: ${formData.clientName || "N/A"}\n` +
-      `• Organization: ${formData.organization || "N/A"}\n` +
-      `• Phone Number: ${formData.phone || "N/A"}\n` +
-      `• Email: ${formData.email || "N/A"}\n` +
-      `• Project Site Location: ${formData.location || "N/A"}\n` +
-      `• Target Depth: ${formData.targetDepth || "N/A"}\n` +
-      `• Primary Service: ${formData.requiredService}\n` +
-      `• Additional Scope Notes: ${formData.notes || "None provided"}\n\n` +
-      `Thank you!`
-    );
+    return `Hello Tikur Wuha Well Drilling & Related Work PLC,
+
+I would like to request an engineering consultation and project quotation.
+
+CLIENT INFORMATION
+Client Name: ${formData.clientName}
+Organization: ${formData.organization || "Not provided"}
+Phone: ${formData.phone}
+Email: ${formData.email}
+
+PROJECT INFORMATION
+Site Location: ${formData.location}
+Estimated Target Depth: ${formData.targetDepth}
+Required Service: ${formData.requiredService}
+
+Additional Project Details:
+${formData.notes || "No additional information provided"}
+
+Thank you. I look forward to hearing from your engineering team.`;
   };
 
-  const handleWhatsAppDirectSend = () => {
-    if (!formData.clientName.trim() || !formData.phone.trim()) {
-      setValidationError("Please enter at least your Full Name and Phone Number before sending via WhatsApp.");
-      return;
-    }
-    setValidationError("");
-    const url = `https://wa.me/251912221993?text=${encodeURIComponent(generateWhatsAppMessage())}`;
-    window.open(url, "_blank");
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.clientName.trim() || !formData.phone.trim() || !formData.location.trim()) {
-      setValidationError("Please fill out all required fields (*).");
+
+    if (
+      !formData.clientName.trim() ||
+      !formData.phone.trim() ||
+      !formData.email.trim() ||
+      !formData.location.trim()
+    ) {
+      setValidationError(
+        "Please complete all required fields before continuing."
+      );
       return;
     }
+
     setValidationError("");
-    setSubmitted(true);
+
+    const whatsappNumber = TWWD_COMPANY_INFO.whatsAppPhone.replace(
+      /\D/g,
+      ""
+    );
+
+    const whatsappUrl =
+      `https://wa.me/${whatsappNumber}?text=` +
+      encodeURIComponent(generateWhatsAppMessage());
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   const openAIChat = () => {
@@ -77,399 +103,626 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F8FAFC] pt-28 pb-20 sm:pt-36 sm:pb-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* =========================================================================
-            HEADER & INTRO
-           ========================================================================= */}
-        <Reveal direction="up" delay={50}>
-          <div className="max-w-4xl mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0E7490]/10 text-[#0E7490] text-xs font-bold uppercase tracking-wider mb-4 border border-[#0E7490]/20">
-              <Phone className="w-4 h-4 text-[#D97706]" />
-              Direct Engineering Consultation & Quotations
-            </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0A1F38] font-heading tracking-tight mb-4">
-              Contact Tikur Wuha PLC
-            </h1>
-            <p className="text-base sm:text-xl text-slate-600 leading-relaxed font-medium">
-              Headquartered in{" "}
-              <strong className="text-[#0A1F38]">Addis Ababa, Bole Sub-City, Woreda 06, House No. New</strong>.
-              Connect directly with our Grade One drilling superintendents and senior hydrogeologists for site-specific
-              evaluations, 24/7 project scheduling, and formal engineering BOQs.
-            </p>
-          </div>
-        </Reveal>
+    <main className="w-full bg-[#F8FAFC]">
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* =========================================================================
-              LEFT COLUMN: HEAD OFFICE COORDINATES & DISPATCH
-             ========================================================================= */}
-          <div className="lg:col-span-5 space-y-6">
-            <Reveal direction="up" delay={100}>
-              <div className="bg-[#0A1F38] text-white p-7 sm:p-9 rounded-3xl border border-[#0E7490]/40 shadow-xl space-y-6">
-                <div>
-                  <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider block mb-1">
-                    Head Office Coordinates
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-bold font-heading text-white">
-                    Addis Ababa Headquarters
-                  </h3>
+      {/* =====================================================
+          HERO SECTION
+      ===================================================== */}
+
+      <section className="relative isolate min-h-[440px] sm:min-h-[500px] flex items-center overflow-hidden bg-[#081C32]">
+
+        <Image
+          src="/images/hero-rig.jpg"
+          alt="Tikur Wuha water well drilling rig"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center -z-20"
+        />
+
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06182B]/95 via-[#081C32]/80 to-[#081C32]/35" />
+
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#081C32]/80 via-transparent to-[#081C32]/20" />
+
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
+
+          <Reveal direction="up" delay={50}>
+            <div className="max-w-3xl">
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-cyan-200 mb-6">
+                <Droplets className="w-4 h-4" />
+                Engineering Consultation & Project Inquiries
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight mb-6">
+                Let's Build Your
+                <span className="block text-[#22D3C5]">
+                  Water Future.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl mb-8">
+                Planning a groundwater development project?
+                Connect with Tikur Wuha Well Drilling & Related
+                Work PLC for professional drilling services,
+                hydrogeological investigations and engineering
+                consultations.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+
+                <a
+                  href="#project-inquiry"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D97706] hover:bg-[#F59E0B] px-7 py-4 text-sm font-bold text-white shadow-lg transition-all"
+                >
+                  Request a Consultation
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+
+                <a
+                  href={TWWD_COMPANY_INFO.whatsAppLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 backdrop-blur-sm px-7 py-4 text-sm font-bold text-white transition-all"
+                >
+                  <MessageSquareText className="w-4 h-4" />
+                  Contact via WhatsApp
+                </a>
+
+              </div>
+
+              <div className="flex flex-wrap gap-x-7 gap-y-3 mt-9 text-xs sm:text-sm text-slate-300">
+
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#22D3C5]" />
+                  Grade One Contractor
                 </div>
 
-                <div className="space-y-4 text-xs sm:text-sm text-slate-300">
-                  {/* Office Location */}
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-[#D97706] flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block">Official Office Location:</span>
-                      <span>{TWWD_COMPANY_INFO.address}</span>
-                      <span className="text-xs text-cyan-300 block font-amharic mt-0.5">
-                        {TWWD_COMPANY_INFO.address}
-                      </span>
-                    </div>
+                <div className="flex items-center gap-2">
+                  <Droplets className="w-4 h-4 text-[#22D3C5]" />
+                  Groundwater Development
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#22D3C5]" />
+                  24/7 Field Operations
+                </div>
+
+              </div>
+
+            </div>
+          </Reveal>
+
+        </div>
+      </section>
+
+      {/* =====================================================
+          INTRODUCTION
+      ===================================================== */}
+
+      <section className="py-16 sm:py-20">
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <Reveal direction="up">
+            <div className="max-w-3xl mx-auto text-center">
+
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#0E7490]">
+                Get In Touch
+              </span>
+
+              <h2 className="text-3xl sm:text-4xl font-black text-[#081C32] mt-3 mb-5">
+                Let's Discuss Your Project
+              </h2>
+
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Whether you need a new borehole, well rehabilitation,
+                pumping tests or hydrogeological investigations,
+                our team is ready to discuss your project requirements.
+              </p>
+
+            </div>
+          </Reveal>
+
+          {/* =====================================================
+              CONTACT INFORMATION + INQUIRY FORM
+          ===================================================== */}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 mt-12 items-start">
+
+            {/* LEFT: CONTACT INFORMATION */}
+
+            <div className="lg:col-span-5 space-y-6">
+
+              <Reveal direction="up" delay={100}>
+
+                <div className="bg-[#081C32] text-white p-7 sm:p-9 rounded-3xl shadow-xl">
+
+                  <div className="mb-8">
+                    <span className="text-xs uppercase tracking-widest font-bold text-[#22D3C5]">
+                      Our Office
+                    </span>
+
+                    <h3 className="text-2xl font-black mt-2">
+                      Contact Information
+                    </h3>
+
+                    <p className="text-sm text-slate-400 mt-2 leading-relaxed">
+                      Reach our Addis Ababa headquarters for
+                      project inquiries and engineering consultations.
+                    </p>
                   </div>
 
-                  {/* Direct Phone */}
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-5 h-5 text-[#D97706] flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block">Direct Engineering Hotlines:</span>
-                      <div className="space-y-1 mt-1 font-mono text-cyan-200 text-sm font-bold">
+                  <div className="space-y-7">
+
+                    {/* ADDRESS */}
+
+                    <div className="flex items-start gap-4">
+
+                      <div className="w-11 h-11 rounded-xl bg-cyan-400/10 flex items-center justify-center shrink-0">
+                        <MapPin className="w-5 h-5 text-[#22D3C5]" />
+                      </div>
+
+                      <div>
+                        <h4 className="font-bold text-sm mb-1">
+                          Head Office
+                        </h4>
+
+                        <p className="text-sm text-slate-300 leading-relaxed">
+                          {TWWD_COMPANY_INFO.address}
+                        </p>
+                      </div>
+
+                    </div>
+
+                    {/* PHONE */}
+
+                    <div className="flex items-start gap-4">
+
+                      <div className="w-11 h-11 rounded-xl bg-cyan-400/10 flex items-center justify-center shrink-0">
+                        <Phone className="w-5 h-5 text-[#22D3C5]" />
+                      </div>
+
+                      <div>
+                        <h4 className="font-bold text-sm mb-2">
+                          Direct Telephone
+                        </h4>
+
                         <a
                           href={`tel:${TWWD_COMPANY_INFO.primaryPhone.replace(/\s+/g, "")}`}
-                          className="block hover:text-white transition-colors"
+                          className="block text-sm text-cyan-200 hover:text-white transition-colors"
                         >
-                          {TWWD_COMPANY_INFO.primaryPhone} (Primary Dispatch)
+                          {TWWD_COMPANY_INFO.primaryPhone}
                         </a>
+
                         <a
                           href={`tel:${TWWD_COMPANY_INFO.secondaryPhone.replace(/\s+/g, "")}`}
-                          className="block text-xs text-slate-300 hover:text-white transition-colors"
+                          className="block text-sm text-slate-300 hover:text-white transition-colors mt-1"
                         >
-                          {TWWD_COMPANY_INFO.secondaryPhone} (Operations Desk)
+                          {TWWD_COMPANY_INFO.secondaryPhone}
                         </a>
                       </div>
+
                     </div>
+
+                    {/* WHATSAPP */}
+
+                    <div className="flex items-start gap-4">
+
+                      <div className="w-11 h-11 rounded-xl bg-emerald-400/10 flex items-center justify-center shrink-0">
+                        <MessageSquareText className="w-5 h-5 text-emerald-400" />
+                      </div>
+
+                      <div>
+                        <h4 className="font-bold text-sm mb-1">
+                          WhatsApp
+                        </h4>
+
+                        <a
+                          href={TWWD_COMPANY_INFO.whatsAppLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-emerald-300 hover:text-white transition-colors"
+                        >
+                          {TWWD_COMPANY_INFO.whatsAppPhone}
+                        </a>
+                      </div>
+
+                    </div>
+
+                    {/* EMAIL */}
+
+                    <div className="flex items-start gap-4">
+
+                      <div className="w-11 h-11 rounded-xl bg-cyan-400/10 flex items-center justify-center shrink-0">
+                        <Mail className="w-5 h-5 text-[#22D3C5]" />
+                      </div>
+
+                      <div>
+                        <h4 className="font-bold text-sm mb-1">
+                          Official Email
+                        </h4>
+
+                        <a
+                          href={`mailto:${TWWD_COMPANY_INFO.email}`}
+                          className="text-sm text-cyan-200 hover:text-white break-all transition-colors"
+                        >
+                          {TWWD_COMPANY_INFO.email}
+                        </a>
+                      </div>
+
+                    </div>
+
+                    {/* OPERATIONS */}
+
+                    <div className="flex items-start gap-4">
+
+                      <div className="w-11 h-11 rounded-xl bg-cyan-400/10 flex items-center justify-center shrink-0">
+                        <Clock className="w-5 h-5 text-[#22D3C5]" />
+                      </div>
+
+                      <div>
+                        <h4 className="font-bold text-sm mb-1">
+                          Field Operations
+                        </h4>
+
+                        <p className="text-sm text-slate-300">
+                          24/7 two-shift field operations
+                        </p>
+
+                        <p className="text-xs text-slate-400 mt-1">
+                          Office hours: Monday – Saturday,
+                          8:30 AM – 5:30 PM
+                        </p>
+                      </div>
+
+                    </div>
+
                   </div>
 
-                  {/* WhatsApp Direct */}
-                  <div className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                    </div>
-                    <div>
-                      <span className="font-semibold text-white block">WhatsApp Direct Chat:</span>
-                      <a
-                        href={TWWD_COMPANY_INFO.whatsAppLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-emerald-300 font-mono font-bold hover:text-emerald-200 transition-colors block text-sm"
-                      >
-                        {TWWD_COMPANY_INFO.whatsAppPhone}
-                      </a>
-                    </div>
+                  {/* AI ASSISTANT */}
+
+                  <div className="border-t border-slate-700 mt-8 pt-6">
+
+                    <button
+                      type="button"
+                      onClick={openAIChat}
+                      className="w-full flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0F766E] hover:from-cyan-600 hover:to-teal-600 px-5 py-4 text-sm font-bold text-white transition-all"
+                    >
+                      <MessageSquareText className="w-5 h-5" />
+                      Ask TWWD Technical AI
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+
+                    <p className="text-center text-xs text-slate-400 mt-3">
+                      Get assistance with drilling services and project inquiries.
+                    </p>
+
                   </div>
 
-                  {/* Email */}
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-5 h-5 text-[#D97706] flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block">Official Inquiries & BOQs:</span>
-                      <a
-                        href={`mailto:${TWWD_COMPANY_INFO.email}`}
-                        className="text-cyan-200 hover:text-white transition-colors font-mono"
-                      >
-                        {TWWD_COMPANY_INFO.email}
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* 24/7 Operations Note */}
-                  <div className="flex items-start gap-3">
-                    <Clock className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block">24/7 Field Operations:</span>
-                      <span className="text-amber-300 font-semibold block">
-                        Continuous 24/7 Two-Shift Field Rigs
-                      </span>
-                      <span className="text-xs text-slate-400 block mt-0.5">
-                        Bole HQ Office: Monday – Saturday (8:30 AM – 5:30 PM)
-                      </span>
-                    </div>
-                  </div>
                 </div>
 
-                {/* Ask Technical AI Button */}
-                <div className="pt-4 border-t border-slate-700/80">
-                  <button
-                    onClick={openAIChat}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0A1F38] hover:from-[#06B6D4] hover:to-[#0E7490] border border-cyan-400/40 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95"
-                  >
-                    <MessageSquareText className="w-4 h-4 text-cyan-300" />
-                    <span>Ask TWWD Technical AI (Bilingual)</span>
-                  </button>
-                </div>
-              </div>
-            </Reveal>
+              </Reveal>
 
-            {/* Engineering Standard Notice */}
-            <Reveal direction="up" delay={200}>
-              <div className="bg-amber-50 rounded-3xl p-6 sm:p-7 border border-amber-200/80 text-xs text-amber-950 space-y-2">
-                <div className="flex items-center gap-2 font-bold text-sm text-[#D97706]">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>Notice on Drilling Pricing & Quotations</span>
-                </div>
-                <p className="leading-relaxed text-slate-700">
-                  In strict compliance with Grade One engineering standards, Tikur Wuha PLC does not issue
-                  arbitrary fixed per-meter rates. Every deep drilling quotation requires evaluation of target
-                  depth, anticipated volcanic basalt/ignimbrite stratigraphy, required casing strings (API 5L), and geophysical survey data.
-                </p>
-              </div>
-            </Reveal>
-          </div>
+              {/* QUOTATION NOTICE */}
 
-          {/* =========================================================================
-              RIGHT COLUMN: INTERACTIVE INQUIRY FORM WITH WHATSAPP PREFILL
-             ========================================================================= */}
-          <div className="lg:col-span-7">
-            <Reveal direction="up" delay={150}>
-              <div className="bg-white p-8 sm:p-10 rounded-3xl border border-[#E2E8F0] shadow-sm">
-                {submitted ? (
-                  <div className="py-10 text-center space-y-5 animate-in fade-in duration-300">
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
-                      <CheckCircle2 className="w-8 h-8" />
-                    </div>
+              <Reveal direction="up" delay={150}>
 
-                    <div>
-                      <h3 className="text-2xl font-black text-[#0A1F38] font-heading">
-                        Inquiry Successfully Registered
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed mt-1">
-                        Thank you for contacting Tikur Wuha Well Drilling and Related Work PLC. Our engineering office has recorded your scoping parameters and will contact you directly within 24 hours.
-                      </p>
-                    </div>
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
 
-                    {/* Submission Recap Card */}
-                    <div className="bg-[#F8FAFC] p-5 rounded-2xl border border-slate-200 text-left text-xs text-slate-700 space-y-2 max-w-md mx-auto">
-                      <span className="font-bold text-[#0A1F38] block text-[11px] uppercase tracking-wider mb-1">
-                        Submitted Project Parameters:
-                      </span>
-                      <div><strong>Client:</strong> {formData.clientName} ({formData.organization || "Private"})</div>
-                      <div><strong>Phone:</strong> {formData.phone}</div>
-                      <div><strong>Email:</strong> {formData.email}</div>
-                      <div><strong>Location:</strong> {formData.location}</div>
-                      <div><strong>Target Depth:</strong> {formData.targetDepth}</div>
-                      <div><strong>Service:</strong> {formData.requiredService}</div>
-                      {formData.notes && <div><strong>Notes:</strong> {formData.notes}</div>}
-                    </div>
-
-                    {/* Actions: Send via WhatsApp + Reset */}
-                    <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
-                      <button
-                        onClick={handleWhatsAppDirectSend}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#25D366] to-[#128C7E] text-white font-bold text-xs shadow-md hover:scale-105 active:scale-95 transition-all"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        <span>Send Pre-Filled Copy via WhatsApp</span>
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          setSubmitted(false);
-                          setFormData({
-                            clientName: "",
-                            organization: "",
-                            phone: "",
-                            email: "",
-                            location: "",
-                            projectCategory: "Commercial & Industrial",
-                            targetDepth: "350m",
-                            requiredService: "02 Deep & Shallow Borehole Drilling (Mud Rotary & DTH)",
-                            notes: "",
-                          });
-                        }}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Submit Another Scope</span>
-                      </button>
-                    </div>
+                  <div className="flex items-center gap-2 text-[#B45309] font-bold text-sm mb-3">
+                    <ShieldCheck className="w-5 h-5" />
+                    Engineering & Quotation Notice
                   </div>
-                ) : (
+
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    Drilling quotations depend on project location,
+                    target depth, geological conditions, casing
+                    requirements, and the requested services.
+                    Final pricing is determined following technical
+                    evaluation and project scoping.
+                  </p>
+
+                </div>
+
+              </Reveal>
+
+            </div>
+
+            {/* RIGHT: PROJECT INQUIRY FORM */}
+
+            <div className="lg:col-span-7" id="project-inquiry">
+
+              <Reveal direction="up" delay={150}>
+
+                <div className="bg-white p-6 sm:p-9 lg:p-10 rounded-3xl border border-slate-200 shadow-sm">
+
+                  <div className="mb-8">
+
+                    <span className="text-xs font-bold uppercase tracking-widest text-[#0E7490]">
+                      Project Inquiry
+                    </span>
+
+                    <h3 className="text-2xl sm:text-3xl font-black text-[#081C32] mt-2">
+                      Request an Engineering Consultation
+                    </h3>
+
+                    <p className="text-sm text-slate-500 mt-3 leading-relaxed">
+                      Share your project details below. Your completed
+                      inquiry will be prepared and opened in WhatsApp
+                      for you to send to our engineering team.
+                    </p>
+
+                  </div>
+
+                  {validationError && (
+                    <div className="flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 mb-6">
+                      <AlertCircle className="w-5 h-5 shrink-0" />
+                      {validationError}
+                    </div>
+                  )}
+
                   <form onSubmit={handleSubmit} className="space-y-6">
-                    <div>
-                      <h3 className="text-xl sm:text-2xl font-black text-[#0A1F38] font-heading">
-                        Request Site Scoping & Official BOQ
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                        Fill out your hydrogeological parameters below, or click "Send via WhatsApp" to chat with our engineering desk immediately.
-                      </p>
-                    </div>
 
-                    {validationError && (
-                      <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                        <span>{validationError}</span>
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                          Full Name *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Eng. Dawit Bekele"
-                          value={formData.clientName}
-                          onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                          Enterprise / Organization
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Real Estate / Agro-Industry"
-                          value={formData.organization}
-                          onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                          Phone Number *
-                        </label>
-                        <input
-                          type="tel"
-                          required
-                          placeholder="e.g. +251 91 234 5678"
-                          value={formData.phone}
-                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                          Email Address *
-                        </label>
-                        <input
-                          type="email"
-                          required
-                          placeholder="e.g. name@company.com"
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                          Project Site Location *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Burayu, Oromia / Bole, Addis Ababa"
-                          value={formData.location}
-                          onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                          Estimated Target Depth
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. 250m / 350m / 500m / 750m"
-                          value={formData.targetDepth}
-                          onChange={(e) => setFormData({ ...formData, targetDepth: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                        />
-                      </div>
-                    </div>
+                    {/* CLIENT DETAILS */}
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Primary Service Required
-                      </label>
-                      <select
-                        value={formData.requiredService}
-                        onChange={(e) => setFormData({ ...formData, requiredService: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                      >
-                        <option>01 Hydrogeological & Geophysical Investigations (SAS 1000)</option>
-                        <option>02 Deep & Shallow Borehole Drilling (Mud Rotary & DTH)</option>
-                        <option>03 Borehole Casing, Screen & Sanitary Grouting (API 5L Grade B)</option>
-                        <option>04 Multi-Stage Well Development & Pumping Tests</option>
-                        <option>05 Borehole Camera Inspection (500m) & Rehabilitation</option>
-                        <option>06 Solar & Submersible Pump System Integration</option>
-                      </select>
+                      <h4 className="text-sm font-bold text-[#081C32] mb-4 flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-[#0E7490]" />
+                        Client Information
+                      </h4>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-2">
+                            Full Name *
+                          </label>
+
+                          <input
+                            type="text"
+                            required
+                            value={formData.clientName}
+                            onChange={(e) =>
+                              updateField("clientName", e.target.value)
+                            }
+                            placeholder="Your full name"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-2">
+                            Organization
+                          </label>
+
+                          <input
+                            type="text"
+                            value={formData.organization}
+                            onChange={(e) =>
+                              updateField("organization", e.target.value)
+                            }
+                            placeholder="Company or organization"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-2">
+                            Phone Number *
+                          </label>
+
+                          <input
+                            type="tel"
+                            required
+                            value={formData.phone}
+                            onChange={(e) =>
+                              updateField("phone", e.target.value)
+                            }
+                            placeholder="+251 91 234 5678"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-2">
+                            Email Address *
+                          </label>
+
+                          <input
+                            type="email"
+                            required
+                            value={formData.email}
+                            onChange={(e) =>
+                              updateField("email", e.target.value)
+                            }
+                            placeholder="name@company.com"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20"
+                          />
+                        </div>
+
+                      </div>
                     </div>
+
+                    <div className="border-t border-slate-100" />
+
+                    {/* PROJECT DETAILS */}
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Geological Background & Additional Scope Notes
-                      </label>
-                      <textarea
-                        rows={3}
-                        placeholder="Describe any existing hydrogeological surveys, target discharge requirements (L/s), power availability, or site access conditions..."
-                        value={formData.notes}
-                        onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20 text-xs sm:text-sm outline-none bg-[#F8FAFC]"
-                      />
+                      <h4 className="text-sm font-bold text-[#081C32] mb-4 flex items-center gap-2">
+                        <Droplets className="w-4 h-4 text-[#0E7490]" />
+                        Project Requirements
+                      </h4>
+
+                      <div className="space-y-4">
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-2">
+                            Project Site Location *
+                          </label>
+
+                          <input
+                            type="text"
+                            required
+                            value={formData.location}
+                            onChange={(e) =>
+                              updateField("location", e.target.value)
+                            }
+                            placeholder="e.g. Burayu, Oromia"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-2">
+                              Estimated Target Depth
+                            </label>
+
+                            <select
+                              value={formData.targetDepth}
+                              onChange={(e) =>
+                                updateField("targetDepth", e.target.value)
+                              }
+                              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#0E7490]"
+                            >
+                              <option value="250m">250 meters</option>
+                              <option value="350m">350 meters</option>
+                              <option value="450m">450 meters</option>
+                              <option value="500m">500 meters</option>
+                              <option value="750m">750 meters</option>
+                              <option value="Not yet determined">Not yet determined</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-2">
+                              Required Service
+                            </label>
+
+                            <select
+                              value={formData.requiredService}
+                              onChange={(e) =>
+                                updateField("requiredService", e.target.value)
+                              }
+                              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#0E7490]"
+                            >
+                              <option>
+                                01 Hydrogeological & Geophysical Investigations
+                              </option>
+                              <option>
+                                02 Deep & Shallow Borehole Drilling (Mud Rotary & DTH)
+                              </option>
+                              <option>
+                                03 Borehole Casing, Screen & Sanitary Grouting
+                              </option>
+                              <option>
+                                04 Well Development & Pumping Tests
+                              </option>
+                              <option>
+                                05 Borehole Camera Inspection & Rehabilitation
+                              </option>
+                              <option>
+                                06 Solar & Submersible Pump Integration
+                              </option>
+                            </select>
+                          </div>
+
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-2">
+                            Additional Project Details
+                          </label>
+
+                          <textarea
+                            rows={5}
+                            value={formData.notes}
+                            onChange={(e) =>
+                              updateField("notes", e.target.value)
+                            }
+                            placeholder="Describe your project, geological information, existing surveys, expected water demand, or site access conditions..."
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none resize-y focus:border-[#0E7490] focus:ring-2 focus:ring-cyan-500/20"
+                          />
+                        </div>
+
+                      </div>
                     </div>
 
-                    {/* Submit Buttons: Form Submit + WhatsApp Quick Send */}
-                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    {/* SUBMIT */}
+
+                    <div className="border-t border-slate-100 pt-6">
+
                       <button
                         type="submit"
-                        className="flex-1 py-4 rounded-xl bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#F59E0B] hover:to-[#D97706] text-white font-bold text-xs sm:text-sm shadow-xl shadow-amber-950/20 flex items-center justify-center gap-2 transition-all active:scale-95"
+                        className="w-full flex items-center justify-center gap-3 rounded-xl bg-[#0F766E] hover:bg-[#115E59] px-6 py-4 text-sm font-bold text-white shadow-lg shadow-teal-900/10 transition-all active:scale-[0.98]"
                       >
                         <Send className="w-4 h-4" />
-                        <span>Submit Project For Engineering Review</span>
+                        Continue to WhatsApp
+                        <ExternalLink className="w-4 h-4" />
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={handleWhatsAppDirectSend}
-                        className="py-4 px-6 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm shadow-xl shadow-emerald-950/20 flex items-center justify-center gap-2 transition-all active:scale-95"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="18"
-                          height="18"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          fill="none"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="w-4 h-4 fill-current text-white"
-                        >
-                          <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
-                          <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" fill="none" />
-                        </svg>
-                        <span>Send via WhatsApp</span>
-                      </button>
+                      <p className="text-center text-xs text-slate-500 mt-4 leading-relaxed">
+                        Your message will open in WhatsApp.
+                        Review it and press Send to contact TWWD.
+                      </p>
+
                     </div>
+
                   </form>
-                )}
-              </div>
-            </Reveal>
+
+                </div>
+
+              </Reveal>
+
+            </div>
+
           </div>
+
         </div>
-      </div>
-    </div>
+
+      </section>
+
+      {/* =====================================================
+          FINAL CALL TO ACTION
+      ===================================================== */}
+
+      <section className="bg-[#081C32] py-16 sm:py-20">
+
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+
+          <Reveal direction="up">
+
+            <div className="w-14 h-14 rounded-2xl bg-[#22D3C5]/10 border border-[#22D3C5]/20 flex items-center justify-center mx-auto mb-6">
+              <Droplets className="w-7 h-7 text-[#22D3C5]" />
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl font-black text-white mb-5">
+              Ready to Start Your Groundwater Project?
+            </h2>
+
+            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
+              Contact Tikur Wuha Well Drilling & Related Work PLC
+              to discuss your site requirements and engineering needs.
+            </p>
+
+            <a
+              href={TWWD_COMPANY_INFO.whatsAppLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-3 rounded-xl bg-[#D97706] hover:bg-[#F59E0B] px-8 py-4 text-sm font-bold text-white transition-all"
+            >
+              Talk to Our Team
+              <ArrowRight className="w-4 h-4" />
+            </a>
+
+          </Reveal>
+
+        </div>
+
+      </section>
+
+    </main>
   );
 }
