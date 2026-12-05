@@ -8,6 +8,7 @@ import SafeImage from "@/components/SafeImage";
 import {
   TWWD_PROJECTS,
   TWWD_TESTIMONIALS,
+  TWWD_PROJECT_IMAGES,
   type ProjectItem,
 } from "@/lib/twwd-data";
 
@@ -123,9 +124,9 @@ function matchesSector(
 
 function ProjectImage({ project }: { project: ProjectItem }) {
   return (
-    <div className="relative h-48 w-full overflow-hidden bg-[#102B45]">
+    <div className="relative h-60 shrink-0 overflow-hidden bg-[#0B253B] sm:h-64">
       <SafeImage
-        src={`/images/projects/${project.id}.jpg`}
+        src={TWWD_PROJECT_IMAGES[project.id] ?? "/images/hero-rig.jpg"}
         alt={project.title}
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         fallbackIcon={<Compass className="h-9 w-9 text-cyan-300" />}
@@ -231,20 +232,20 @@ export default function ProjectsPage() {
   const testimonials = TWWD_TESTIMONIALS ?? [];
 
   const FEATURED_PROJECT_IDS = [
-  "birhan-goah-real-estate",
-  "tofik-mosque-filwuha",
-  "sheger-hamla-19",
-  "ethiopian-airlines-hq",
-  "burayu-wells-1",
-  "sululta-sampolo",
-];
+    "birhan-goah-real-estate",
+    "tofik-mosque-filwuha",
+    "sheger-hamla-19",
+    "ethiopian-airlines-hq",
+    "burayu-wells-1",
+    "sululta-sampolo",
+  ];
 
-const flagshipProjects = FEATURED_PROJECT_IDS
-  .map((id) => projects.find((project) => project.id === id))
-  .filter(
-    (project): project is ProjectItem =>
-      project !== undefined && project.status !== "upcoming"
-  );
+  const flagshipProjects = FEATURED_PROJECT_IDS
+    .map((id) => projects.find((project) => project.id === id))
+    .filter(
+      (project): project is ProjectItem =>
+        project !== undefined && project.status !== "upcoming"
+    );
 
   const deepestProject = projects.length
     ? Math.max(...projects.map(getDepthValue))

@@ -530,6 +530,42 @@ export const TWWD_PROJECTS: ProjectItem[] = [
 ];
 
 
+/* ============================================================================
+   PROJECT IMAGE MAPPING
+   ============================================================================ */
+
+export const TWWD_PROJECT_IMAGES: Record<string, string> = {
+  // Featured projects — requested image assignments
+  "birhan-goah-real-estate": "/images/SV13.jpg",
+  "tofik-mosque-filwuha": "/images/SV15.jpg",
+  "sheger-hamla-19": "/images/NW5.PNG",
+  "ethiopian-airlines-hq": "/images/SV7.jpg",
+  "burayu-wells-1": "/images/SV14.jpg",
+  "sululta-sampolo": "/images/SV9.PNG",
+
+  // Other projects
+  "burayu-wells-2": "/images/NW1.PNG",
+  "kebena-deep-well": "/images/NW2.PNG",
+  "lentebur-hulegeb": "/images/SV4.jpg",
+  "pretoria-real-estate": "/images/NW3.PNG",
+  "tropical-real-estate": "/images/SV5.jpg",
+  "usman-mosque": "/images/NW4.PNG",
+  "gihon-hotel": "/images/SV6.jpg",
+  "aliye-mosque": "/images/NW6.PNG",
+  "solomon-simachew-apartment": "/images/SV8.jpg",
+  "sampolo-phase-2": "/images/SV10.jpg",
+  "elegant-real-estate": "/images/SV11.jpg",
+  "al-imran-mosque-cmc": "/images/SV12.jpg",
+  "rasa-guba-trading": "/images/NW1.PNG",
+  "huda-engineering-real-estate": "/images/SV4.jpg",
+  "bole-commercial-center": "/images/NW2.PNG",
+  "akaki-logistics-well": "/images/SV5.jpg",
+  "legetafo-residential-well": "/images/NW3.PNG",
+  "sebeta-agro-well": "/images/SV6.jpg",
+  "furi-mosque": "/images/NW4.PNG",
+  "gelan-warehouse-borehole": "/images/SV8.jpg",
+};
+
 
 
 
