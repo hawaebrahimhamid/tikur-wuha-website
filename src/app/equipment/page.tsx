@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import SafeImage from "@/components/SafeImage";
 import { TWWD_EQUIPMENT, EquipmentItem } from "@/lib/twwd-data";
 import { Reveal, cardHoverElevation } from "@/components/MotionPrimitives";
@@ -34,13 +35,33 @@ export default function EquipmentPage() {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const categories = [
-    { id: "all", label: "All Fleet (13)", count: 13 },
-    { id: "drilling-air", label: "Drilling & Air", count: 4 },
-    { id: "testing-pumps", label: "Testing & Submersible Pumps", count: 3 },
-    { id: "geophysics-inspection", label: "Geophysics & Inspection", count: 3 },
-    { id: "heavy-logistics", label: "Heavy Logistics", count: 3 },
-  ];
+
+  const categories: {
+    id: CategoryFilter;
+    label: string;
+    count: number;
+  }[] = [
+      {
+        id: "all",
+        label: "All Equipment",
+        count: TWWD_EQUIPMENT.length,
+      },
+      {
+        id: "drilling-air",
+        label: "Drilling & Components",
+        count: TWWD_EQUIPMENT.filter(
+          (item) => item.category === "drilling-air"
+        ).length,
+      },
+      {
+        id: "heavy-logistics",
+        label: "Transport & Materials",
+        count: TWWD_EQUIPMENT.filter(
+          (item) => item.category === "heavy-logistics"
+        ).length,
+      },
+    ];
+
 
   const filteredEquipment = TWWD_EQUIPMENT.filter((item) => {
     const matchesCategory =
@@ -73,6 +94,64 @@ export default function EquipmentPage() {
   return (
     <div className="w-full min-h-screen bg-[#F8FAFC] pt-28 pb-20 sm:pt-36 sm:pb-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+
+        {/* EQUIPMENT PAGE HERO */}
+        <section className="relative isolate min-h-[420px] sm:min-h-[500px] overflow-hidden rounded-3xl mb-16">
+          <Image
+            src="/images/hero-rig.jpg"
+            alt="Tikur Wuha PRD water well drilling rig"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 1200px"
+            className="z-0 object-cover object-center"
+          />
+
+          <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#081C32]/95 via-[#081C32]/75 to-[#081C32]/25" />
+
+          <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#081C32]/70 via-transparent to-transparent" />
+
+          <div className="relative z-20 flex min-h-[420px] sm:min-h-[500px] items-center px-6 py-16 sm:px-12 lg:px-16">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#C8A96B]/40 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#E8C98B] backdrop-blur-md">
+                <Wrench className="h-4 w-4" />
+                Engineering Equipment & Field Capability
+              </span>
+
+              <h1 className="mt-6 text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Equipment Built for
+                <span className="block text-[#22D3C5]">
+                  Deep Groundwater Development
+                </span>
+              </h1>
+
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                Explore Tikur Wuha's drilling systems, field equipment,
+                borehole construction materials and supporting technology
+                for groundwater exploration and development.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link
+                  href="#equipment-fleet"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#D97706] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#F59E0B]"
+                >
+                  Explore Equipment
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-md transition hover:bg-white/20"
+                >
+                  Request an Inquiry
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
         {/* =========================================================================
             SECTION HEADER
            ========================================================================= */}
@@ -83,12 +162,12 @@ export default function EquipmentPage() {
               Grade One Owned Mechanical Fleet & Field Instrumentation
             </div>
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0A1F38] font-heading tracking-tight mb-4">
-              13 Heavy-Duty Field Assets
+              Drilling Equipment & Field Capabilities
             </h1>
             <p className="text-base sm:text-xl text-slate-600 leading-relaxed font-medium">
-              Tikur Wuha Well Drilling and Related Work PLC owns and deploys an industrial mechanical drilling fleet
-              rated up to <strong className="text-[#0A1F38]">750 meters depth</strong>, high-velocity 450 PSI air
-              compressors, digital ABEM SAS 1000 geophysical instruments, and high-temperature geothermal test pumps.
+              Explore our drilling rig, power systems, borehole construction
+              materials and specialized drilling tools, engineered to support
+              reliable groundwater development across challenging site conditions.
             </p>
           </div>
         </Reveal>
@@ -103,7 +182,7 @@ export default function EquipmentPage() {
                 Asset Filter & Discovery
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-[#0A1F38] font-heading">
-                Explore 13 Specialized Mechanical & Geophysical Assets
+                Explore Our Equipment & Technical Resources
               </h3>
             </div>
 
@@ -128,11 +207,10 @@ export default function EquipmentPage() {
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id as CategoryFilter)}
-                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
-                    isActive
-                      ? "bg-[#0A1F38] text-white shadow-md shadow-[#0A1F38]/20"
-                      : "bg-[#F8FAFC] text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"
-                  }`}
+                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${isActive
+                    ? "bg-[#0A1F38] text-white shadow-md shadow-[#0A1F38]/20"
+                    : "bg-[#F8FAFC] text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"
+                    }`}
                 >
                   <span>{cat.label}</span>
                 </button>
@@ -144,7 +222,10 @@ export default function EquipmentPage() {
         {/* =========================================================================
             13 STRUCTURED FLEET CARDS GRID
            ========================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-20">
+        <div
+          id="equipment-fleet"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-20"
+        >
           {filteredEquipment.map((item, idx) => (
             <Reveal key={item.id} direction="up" delay={(idx % 6) * 60}>
               <div
@@ -152,7 +233,7 @@ export default function EquipmentPage() {
               >
                 <div>
                   {/* Image Slot with Safe Fallback */}
-                  <div className="h-52 w-full relative overflow-hidden bg-[#0A1F38]">
+                  <div className="relative w-full h-72 sm:h-80 overflow-hidden bg-[#0A1F38]">
                     <SafeImage
                       src={item.image}
                       alt={item.name}

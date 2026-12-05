@@ -3,6 +3,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import SafeImage from "@/components/SafeImage";
 
 import {
@@ -289,27 +290,65 @@ export default function ProjectsPage() {
     <main className="min-h-screen w-full bg-[#F8FAFC] pb-20 pt-28 sm:pb-28 sm:pt-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
+
+
         {/* PAGE INTRODUCTION */}
         <Reveal direction="up" delay={50}>
-          <section className="mb-5 max-w-4xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-800/15 bg-cyan-800/5 px-4 py-2 text-xs font-bold uppercase tracking-wider text-cyan-800">
-              <Award className="h-4 w-4 text-amber-600" />
-              Project Experience & Engineering Portfolio
+          <section className="relative isolate mb-10 min-h-[400px] overflow-hidden rounded-3xl bg-[#081C32] shadow-xl sm:min-h-[460px]">
+
+            {/* Hero background image */}
+            <Image
+              src="/images/hero-rig.jpg"
+              alt="Tikur Wuha water well drilling rig at a project site"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 1200px"
+              className="z-0 object-cover object-center"
+            />
+
+            {/* Image overlays */}
+            <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#081C32]/95 via-[#081C32]/80 to-[#081C32]/35" />
+            <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#081C32]/65 via-transparent to-[#081C32]/20" />
+
+            {/* Hero content */}
+            <div className="relative z-20 flex min-h-[400px] max-w-4xl flex-col justify-center px-6 py-14 sm:min-h-[460px] sm:px-12 lg:px-16">
+
+              <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-cyan-200 backdrop-blur-sm">
+                <Award className="h-4 w-4 text-[#C8A96B]" />
+                Project Experience & Engineering Portfolio
+              </div>
+
+              <h1 className="mb-5 font-heading text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Our Completed
+                <span className="block text-[#22D3C5]">
+                  Drilling Projects
+                </span>
+              </h1>
+
+              <p className="max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-lg">
+                Explore selected groundwater drilling projects and engineering
+                work undertaken by Tikur Wuha Well Drilling and Related Work PLC.
+                Each project highlights its location, drilling depth, client,
+                and geological setting.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href="#featured-projects"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#115E59]"
+                >
+                  View Featured Projects
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                >
+                  Discuss a Project
+                </Link>
+              </div>
             </div>
-
-            <h1 className="mb-5 font-heading text-3xl font-black tracking-tight text-[#0A1F38] sm:text-5xl lg:text-6xl">
-              Our Completed
-              <span className="block text-cyan-800">
-                Drilling Projects
-              </span>
-            </h1>
-
-            <p className="max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Explore selected groundwater drilling projects and
-              engineering work undertaken by Tikur Wuha Well Drilling
-              and Related Work PLC. Each project highlights its
-              location, drilling depth, client, and geological setting.
-            </p>
           </section>
         </Reveal>
 
@@ -403,7 +442,7 @@ export default function ProjectsPage() {
 
 
         {/* FEATURED PROJECTS */}
-        <section className="mb-16">
+        <section id="featured-projects" className="mb-16 scroll-mt-28">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-amber-700">

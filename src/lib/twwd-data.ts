@@ -599,244 +599,246 @@ export const TWWD_TESTIMONIALS: TestimonialItem[] = [
 ];
 
 
+
+
+
 export const TWWD_EQUIPMENT: EquipmentItem[] = [
   {
     id: "prd-drilling-rig",
-    name: "PRD DTH & Mud Rotary Drilling Rig",
+    name: "PRD Truck-Mounted Drilling Rig",
     category: "drilling-air",
-    categoryLabel: "Drilling & Air Systems",
+    categoryLabel: "Drilling Equipment",
     description:
-      "Heavy-duty Indian PRD drilling rig equipped for mud rotary and down-the-hole air hammer drilling.",
+      "Heavy-duty DTH and mud rotary drilling system for deep groundwater development.",
     fieldApplication:
-      "Deep borehole drilling through volcanic, basaltic and sedimentary formations.",
+      "Deep borehole drilling in hard-rock and alluvial formations.",
     specs: [
-      "Maximum rated drilling depth: up to 750 m",
-      "MAN engine",
-      "30-inch rotary table",
-      "Drilling diameter: 6–24 inches",
-      "Rated pulling capacity: 800 kN",
+      "Rated drilling depth: up to 750 m",
+      "Borehole diameter: 6–24 inches",
+      "Integrated compressor, mud pump and hydraulic mast",
     ],
-    image: "/images/services/t5-rig.jpg",
-    tag: "750 m Capacity",
-    ratingBadge: "DTH + Mud Rotary",
+    image: "/images/EQ1.jpg",
+    tag: "Main Drilling Rig",
+    ratingBadge: "750 m Rated Capacity",
   },
   {
-    id: "atlas-copco-compressor",
-    name: "Atlas Copco XRV 650 Air Compressor",
+    id: "prd-rig-transport",
+    name: "PRD Rig Transport Lowbed",
+    category: "heavy-logistics",
+    categoryLabel: "Heavy Transport",
+    description:
+      "Heavy-haul transport platform for mobilizing the PRD drilling rig.",
+    fieldApplication:
+      "Equipment transfer to remote project sites and highland locations.",
+    specs: [
+      "Transports the PRD drilling assembly",
+      "Supports mobilization between project sites",
+      "Designed for heavy equipment transport",
+    ],
+    image: "/images/EQ2.jpg",
+    tag: "Rig Mobilization",
+    ratingBadge: "Heavy-Duty Transport",
+  },
+  {
+    id: "prd-active-site-rig",
+    name: "PRD Rig at Active Drilling Site",
     category: "drilling-air",
-    categoryLabel: "Drilling & Air Systems",
+    categoryLabel: "Drilling Operations",
     description:
-      "High-capacity compressed-air system supporting pneumatic drilling operations.",
+      "Field-deployed drilling system configured for DTH and mud rotary operations.",
     fieldApplication:
-      "Supplies compressed air for DTH hammer drilling and borehole cleaning.",
+      "Deep borehole construction at groundwater development sites.",
     specs: [
-      "Air delivery: 1,350 CFM",
-      "Operating pressure: 450 PSI",
-      "Atlas Copco XRV 650 model",
+      "Rated drilling depth: up to 750 m",
+      "Borehole diameter: 6–24 inches",
+      "On-site power pack and hydraulic mast",
     ],
-    image: "/images/services/t5-rig.jpg",
-    tag: "450 PSI",
-    ratingBadge: "High-Pressure Air",
+    image: "/images/EQ3.jpg",
+    tag: "Field Operations",
+    ratingBadge: "DTH & Mud Rotary",
   },
   {
-    id: "mud-pump",
-    name: "8 × 10 Mud Pump",
+    id: "hydraulic-mast-assembly",
+    name: "Hydraulic Drill Mast Assembly",
     category: "drilling-air",
-    categoryLabel: "Drilling & Air Systems",
+    categoryLabel: "Drilling Components",
     description:
-      "High-volume mud circulation pump used during rotary drilling operations.",
+      "Heavy-duty mast and high-torque rotary head for controlled drilling operations.",
     fieldApplication:
-      "Circulates drilling fluid to cool the drill bit, transport cuttings and support borehole stability.",
+      "Maintaining vertical alignment during drilling through basalt and fractured rock.",
     specs: [
-      "Pump size: 8 × 10",
-      "Flow capacity: 2,500 L/min",
-      "Maximum reported pressure: 60 bar",
+      "Hydraulic mast and feed assembly",
+      "High-torque rotary head",
+      "Designed for deep drilling operations",
     ],
-    image: "/images/services/t5-rig.jpg",
-    tag: "Mud Circulation",
-    ratingBadge: "2,500 L/min",
-  },
-  {
-    id: "drilling-support-tools",
-    name: "Drilling Support & DTH Tooling",
-    category: "drilling-air",
-    categoryLabel: "Drilling & Air Systems",
-    description:
-      "Downhole drilling accessories and supporting tools used with the drilling rig.",
-    fieldApplication:
-      "Supports drilling operations and borehole advancement in different geological formations.",
-    specs: [
-      "DTH drilling support",
-      "Rotary drilling compatibility",
-      "Used with the main drilling rig",
-    ],
-    image: "/images/services/t5-rig.jpg",
-    tag: "Downhole Tools",
-    ratingBadge: "Drilling Support",
-  },
-  {
-    id: "prakash-pump-1",
-    name: "PRAKASH Submersible Test Pump 1",
-    category: "testing-pumps",
-    categoryLabel: "Testing & Submersible Pumps",
-    description:
-      "Submersible pump used for borehole development and groundwater production testing.",
-    fieldApplication:
-      "Supports discharge measurement and pumping tests to evaluate borehole performance.",
-    specs: [
-      "Part of the company's submersible test-pump fleet",
-      "Reported pump fleet capacity: 80–120 m³/hr",
-      "Reported head: up to 150 m",
-    ],
-    image: "/images/services/tw3-solar-flow.jpg",
-    tag: "Pumping Tests",
-    ratingBadge: "PRAKASH",
-  },
-  {
-    id: "prakash-pump-2",
-    name: "PRAKASH Submersible Test Pump 2",
-    category: "testing-pumps",
-    categoryLabel: "Testing & Submersible Pumps",
-    description:
-      "Second PRAKASH submersible pump in the reported testing-pump fleet.",
-    fieldApplication:
-      "Provides additional pumping capacity for groundwater testing and borehole development.",
-    specs: [
-      "PRAKASH submersible pump",
-      "Part of the four-pump fleet",
-      "Individual pump specifications to be confirmed",
-    ],
-    image: "/images/services/tw3-solar-flow.jpg",
-    tag: "Pumping Tests",
-    ratingBadge: "PRAKASH",
-  },
-  {
-    id: "zl250-pump-1",
-    name: "ZL250QJ180-150 Submersible Pump 1",
-    category: "testing-pumps",
-    categoryLabel: "Testing & Submersible Pumps",
-    description:
-      "Submersible pump from the company's ZL250QJ180-150 equipment group.",
-    fieldApplication:
-      "Used for high-capacity groundwater abstraction and borehole pumping tests.",
-    specs: [
-      "Model: ZL250QJ180-150",
-      "Reported fleet head: up to 150 m",
-      "Reported pump fleet capacity: 80–120 m³/hr",
-    ],
-    image: "/images/services/tw3-solar-flow.jpg",
-    tag: "High-Capacity Pump",
-    ratingBadge: "ZL250QJ180-150",
-  },
-  {
-    id: "zl250-pump-2",
-    name: "ZL250QJ180-150 Submersible Pump 2",
-    category: "testing-pumps",
-    categoryLabel: "Testing & Submersible Pumps",
-    description:
-      "Second pump in the reported ZL250QJ180-150 submersible pump group.",
-    fieldApplication:
-      "Provides additional pumping capacity for groundwater testing operations.",
-    specs: [
-      "Model: ZL250QJ180-150",
-      "Part of the four-pump fleet",
-      "Individual pump specifications to be confirmed",
-    ],
-    image: "/images/services/tw3-solar-flow.jpg",
-    tag: "High-Capacity Pump",
-    ratingBadge: "ZL250QJ180-150",
-  },
-  {
-    id: "abem-sas-1000",
-    name: "ABEM SAS 1000 Geophysical Instrument",
-    category: "geophysics-inspection",
-    categoryLabel: "Geophysics & Inspection",
-    description:
-      "Geophysical instrument used for electrical resistivity and related subsurface investigations.",
-    fieldApplication:
-      "Supports groundwater exploration, geological interpretation and aquifer investigation.",
-    specs: [
-      "Model: SAS 1000",
-      "Resistivity measurements",
-      "SP and gamma logging capabilities as reported",
-    ],
-    image: "/images/services/d2-field-site.png",
-    tag: "Geophysical Logging",
-    ratingBadge: "SAS 1000",
-  },
-  {
-    id: "borehole-camera",
-    name: "500 m Borehole Inspection Camera",
-    category: "geophysics-inspection",
-    categoryLabel: "Geophysics & Inspection",
-    description:
-      "Downhole camera system for visual inspection of borehole conditions.",
-    fieldApplication:
-      "Helps inspect borehole walls, casing condition and visible obstructions.",
-    specs: [
-      "Reported inspection depth: up to 500 m",
-      "Downhole visual inspection",
-      "Supports borehole condition assessment",
-    ],
-    image: "/images/services/d2-field-site.png",
-    tag: "500 m Inspection",
-    ratingBadge: "Borehole Camera",
-  },
-  {
-    id: "field-logging-system",
-    name: "Hydrogeological Field Logging Equipment",
-    category: "geophysics-inspection",
-    categoryLabel: "Geophysics & Inspection",
-    description:
-      "Supporting equipment used for field observations and borehole investigation.",
-    fieldApplication:
-      "Supports geological logging, field measurements and groundwater investigation.",
-    specs: [
-      "Field hydrogeological support",
-      "Geological observation and logging",
-      "Used alongside drilling and testing operations",
-    ],
-    image: "/images/services/d2-field-site.png",
-    tag: "Field Investigation",
-    ratingBadge: "Hydrogeology",
+    image: "/images/EQ4.jpg",
+    tag: "Hydraulic System",
+    ratingBadge: "Precision Drilling",
   },
   {
     id: "cummins-generator",
-    name: "Cummins 240 kW Generator",
+    name: "Cummins Diesel Generator Set",
     category: "heavy-logistics",
-    categoryLabel: "Heavy Logistics",
+    categoryLabel: "Power Equipment",
     description:
-      "Power-generation equipment supporting field drilling and related operations.",
+      "Industrial generator providing dependable power for field operations.",
     fieldApplication:
-      "Provides electrical power for field equipment and operational support.",
+      "Supporting drilling equipment, site facilities and pumping operations.",
     specs: [
-      "Reported output: 240 kW",
-      "Cummins generator",
-      "Field power support",
+      "Cummins industrial diesel engine",
+      "240 kW generator capacity",
+      "Suitable for remote field deployment",
     ],
-    image: "/images/services/t5-rig.jpg",
-    tag: "240 kW",
-    ratingBadge: "Power Generation",
+    image: "/images/EQ5.jpg",
+    tag: "Power Supply",
+    ratingBadge: "240 kW",
   },
   {
-    id: "water-trucks",
-    name: "Water Supply Truck Fleet",
-    category: "heavy-logistics",
-    categoryLabel: "Heavy Logistics",
+    id: "prd-active-drilling-discharge",
+    name: "PRD Active Drilling Operation",
+    category: "drilling-air",
+    categoryLabel: "Drilling Operations",
     description:
-      "Four reported water trucks supporting drilling operations and field water supply.",
+      "Active DTH and rotary drilling with visible return flow at the borehole collar.",
     fieldApplication:
-      "Transports water required for drilling-fluid preparation and field operations.",
+      "Monitoring drilling returns and cuttings during borehole advancement.",
     specs: [
-      "Four reported water trucks",
-      "Reported capacity: 25,000 L per truck",
-      "Mobile field water supply",
+      "DTH and mud rotary drilling",
+      "Rated drilling depth: up to 750 m",
+      "Borehole diameter: 6–24 inches",
     ],
-    image: "/images/services/t5-rig.jpg",
-    tag: "Water Logistics",
-    ratingBadge: "25,000 L Each",
+    image: "/images/EQ6.jpg",
+    tag: "Active Drilling",
+    ratingBadge: "Field Execution",
+  },
+  {
+    id: "mud-pump-control-system",
+    name: "Mud Pump & Hydraulic Control System",
+    category: "drilling-air",
+    categoryLabel: "Drilling Support Systems",
+    description:
+      "Integrated mud circulation and hydraulic controls for drilling performance.",
+    fieldApplication:
+      "Managing fluid circulation, pressure, rotation and feed during drilling.",
+    specs: [
+      "High-flow mud pump system",
+      "Centralized hydraulic controls",
+      "Operational control at the wellhead",
+    ],
+    image: "/images/EQ7.jpg",
+    tag: "Mud Circulation",
+    ratingBadge: "Hydraulic Control",
+  },
+  {
+    id: "steel-casing-screen",
+    name: "Steel Casing & Slotted Screen",
+    category: "heavy-logistics",
+    categoryLabel: "Borehole Materials",
+    description:
+      "Steel casing and screen components for secure borehole construction.",
+    fieldApplication:
+      "Stabilizing borehole walls and allowing controlled groundwater entry.",
+    specs: [
+      "Heavy-wall steel casing",
+      "Slotted groundwater intake screens",
+      "Used with gravel packing and sanitary sealing",
+    ],
+    image: "/images/EQ8.jpg",
+    tag: "Well Construction",
+    ratingBadge: "Casing & Screen",
+  },
+  {
+    id: "filter-gravel-pack",
+    name: "Graded Filter Gravel & Water Supply",
+    category: "heavy-logistics",
+    categoryLabel: "Well Development Materials",
+    description:
+      "Prepared filter gravel and water storage resources for borehole development.",
+    fieldApplication:
+      "Gravel packing around well screens to reduce fine-sand entry.",
+    specs: [
+      "Washed and graded filter gravel",
+      "Annular placement around well screens",
+      "Supports well development and pump protection",
+    ],
+    image: "/images/EQ9.jpg",
+    tag: "Filter Materials",
+    ratingBadge: "Well Development",
+  },
+  {
+    id: "prd-urban-drilling-setup",
+    name: "PRD Rig & Drill Pipe at Urban Site",
+    category: "drilling-air",
+    categoryLabel: "Drilling Operations",
+    description:
+      "Truck-mounted drilling system configured for work in constrained urban sites.",
+    fieldApplication:
+      "Deep borehole drilling in commercial and institutional compounds.",
+    specs: [
+      "Rated drilling depth: up to 750 m",
+      "DTH and mud rotary capability",
+      "Borehole diameter: 6–24 inches",
+    ],
+    image: "/images/EQ10.jpg",
+    tag: "Urban Drilling",
+    ratingBadge: "Site Deployment",
+  },
+  {
+    id: "threaded-drill-rods",
+    name: "Threaded Drill Rods",
+    category: "drilling-air",
+    categoryLabel: "Drilling Components",
+    description:
+      "High-strength alloy drill rods with precision threaded tool joints.",
+    fieldApplication:
+      "Transmitting torque, thrust and air or drilling fluid through the drill string.",
+    specs: [
+      "High-strength alloy steel",
+      "Precision threaded connections",
+      "For deep rotary and DTH drilling",
+    ],
+    image: "/images/EQ11.PNG",
+    tag: "Drill String",
+    ratingBadge: "Heavy-Duty Rods",
+  },
+  {
+    id: "drill-pipe-box-threads",
+    name: "Heavy-Duty Drill Pipe Connections",
+    category: "drilling-air",
+    categoryLabel: "Drilling Components",
+    description:
+      "Precision-machined box connections engineered for demanding drilling conditions.",
+    fieldApplication:
+      "Providing secure drill-string connections during repeated make-up and break-out.",
+    specs: [
+      "Machined steel box threads",
+      "High-torque connection design",
+      "Supports air and fluid sealing",
+    ],
+    image: "/images/EQ12.PNG",
+    tag: "Threaded Connections",
+    ratingBadge: "Precision Machining",
+  },
+  {
+    id: "rock-drilling-bit",
+    name: "Tungsten Carbide Rock Drill Bit",
+    category: "drilling-air",
+    categoryLabel: "Drilling Components",
+    description:
+      "Heavy-duty rotary rock bit with tungsten carbide cutting inserts.",
+    fieldApplication:
+      "Penetrating consolidated rock, weathered formations and abrasive zones.",
+    specs: [
+      "Tungsten carbide cutting inserts",
+      "Designed for demanding rock formations",
+      "Supports rotary borehole drilling",
+    ],
+    image: "/images/EQ8.PNG",
+    tag: "Rock Drilling Tool",
+    ratingBadge: "Carbide Inserts",
   },
 ];
+
 
 /* ============================================================================
    CORE WEBSITE METRICS
