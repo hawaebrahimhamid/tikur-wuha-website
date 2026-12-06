@@ -544,10 +544,155 @@ Instead of stuffing an entire Markdown file into one giant vector row, a RAG kno
 
 ---
 
+### Milestone 2 — Markdown Document Chunking Service
+
+**Status: Implemented & Tested — December 6, 2026**
+
+In Milestone 2, we built a reusable, Markdown-aware chunking service in `backend/app/services/chunking.py` that divides TWWD's seven approved knowledge-base files (`backend/knowledge_base/*.md`) into structured, retrieval-ready chunks without modifying the source documents, database schema, or Gemini API integration yet.
+
+#### 1. What Is Document Chunking?
+**Document chunking** is the process of breaking a long document (such as TWWD's 229-line `projects.md` or 139-line `equipment.md`) into smaller, self-contained passages called **chunks**. Each chunk keeps enough surrounding context—such as its Markdown headings (`##`, `###`) and source metadata—to make sense on its own when retrieved later.
+
+#### 2. Why RAG Systems Need Chunking
+A Retrieval-Augmented Generation (RAG) chatbot cannot search or send entire multi-page catalogs accurately for every question:
+- **Focused Retrieval:** An embedding vector represents the average meaning of a piece of text. If an entire 26-project file is compressed into one vector, a question like *"Did TWWD drill a 450m geothermal well in Filwuha?"* gets diluted by 25 unrelated projects. Smaller chunks (~300–350 tokens) let vector search match the exact relevant project passage.
+- **Prompt & Memory Efficiency:** Sending only the top retrieved chunks to Gemini keeps API latency low, stays within token budgets, and avoids feeding irrelevant facts into the answer.
+- **Fact Integrity:** Keeping each equipment entry, service, or project record intact inside a chunk preserves numbers, units (`750 m`, `500 Meters`, `240 kW`), and bilingual English/Amharic titles accurately.
+
+#### 3. How Our Chunking Algorithm Works
+Instead of slicing raw characters blindly every *N* characters (which cuts mid-word or mid-table), `chunk_markdown_document()` uses a multi-stage Markdown pipeline:
+
+1. **Title & Section Parsing (`parse_markdown_sections`):**
+   - Extracts the document title from the `# H1` heading (`extract_document_title`).
+   - Walks line by line while ignoring `#` characters inside fenced code blocks (` ``` `) and tracks the active heading hierarchy (`heading_path`, e.g., `("TWWD Drilling Equipment & Construction Materials", "Drilling Equipment & Operations (`drilling-air`)", "1. PRD Truck-Mounted Drilling Rig (`prd-drilling-rig`)")`).
+2. **Atomic Block Extraction (`_split_into_atomic_blocks`):**
+   - Breaks each section body into structural blocks so formatting is preserved:
+     - **Fenced code blocks**
+     - **Markdown tables** (kept whole, or split by row with the table header repeated via `_split_oversized_table`)
+     - **List items + nested sub-bullets** (e.g., `- **Specifications:**` stays attached to its indented bullet lines)
+     - **Paragraphs / blockquotes**
+3. **Bilingual Token Estimation & Safe Long-Section Splitting (`estimate_tokens`, `split_sentences`, `_expand_oversized_blocks`):**
+   - Estimates tokens locally with zero external tokenizer downloads: Latin/numeric runs count at ~1 token per 5 characters, Ethiopic/Amharic character runs (`\u1200–\u137F`, etc.) count at ~1 token per 2 characters (reflecting subword tokenization of Ge'ez script), and punctuation clusters count conservatively.
+   - If a single paragraph exceeds the chunk budget, `split_sentences()` splits at English (`.`, `!`, `?`) and Amharic (`።`, `፧`, `፨`) sentence boundaries while protecting decimals (`750.5`), numbered headings (`01.`), and title abbreviations (`Mr.`, `B.Sc.`). Unpunctuated mega-strings fall back to word/character slicing (`_split_by_words`).
+4. **Cohesive Subsection Grouping & Chunk Packing (`_group_section_blocks`):**
+   - Small-to-medium subsections (like a single project in `projects.md` or one equipment item in `equipment.md`) are grouped as whole units so a single entity is not split mid-list across chunks.
+   - Units are packed toward `target_tokens=325` and bounded by `max_tokens=350`, breaking cleanly at major `##` section transitions once `min_merge_tokens=120` is reached.
+5. **Boundary Overlap (`_extract_overlap_blocks`):**
+   - Between consecutive chunks, the trailing complete units or sentences totaling ~40–50 tokens (`overlap_tokens=45`) are carried forward into the start of the next chunk, preserving continuity across boundaries without cutting sentences in half.
+
+#### 4. How Chunk Size and Overlap Affect Retrieval
+- **Chunk Size (`target_tokens=325`, `max_tokens=350`):**
+  - *Too small (e.g., 50 tokens):* Chunks lose context—a bullet like `- **Depth:** 500 Meters` gets separated from which client or project it belongs to.
+  - *Too large (e.g., 1,000+ tokens):* Too many unrelated topics share one embedding vector, reducing search precision.
+  - *Our 300–350 token target:* Fits 1–2 complete project/equipment cards or a full technical section with clear headings and units.
+- **Overlap (`overlap_tokens=45`, roughly 40–50 tokens):**
+  - Acts like a sliding bookmark between consecutive chunks so facts near a split boundary appear in both chunks and are not missed during similarity search.
+
+#### 5. How Headings and Metadata Are Preserved
+Every chunk is returned as a `DocumentChunkData` object containing both rendered Markdown (`content`, including its parent `##` and `###` headings) and a `metadata` dictionary designed to map directly into `DocumentChunk.chunk_metadata` (`JSONB`) in Milestone 3:
+
+```json
+{
+  "source_path": "knowledge_base/company_profile.md",
+  "document_title": "TWWD Company Profile & Operational Metrics",
+  "section_heading": "Maximum Drilling Rig Capacity (`750m` — Rated Equipment Capacity)",
+  "heading_path": [
+    "TWWD Company Profile & Operational Metrics",
+    "Key Operational Metrics",
+    "Maximum Drilling Rig Capacity (`750m` — Rated Equipment Capacity)"
+  ],
+  "sections": [
+    "Company Identity & Licensing",
+    "Maximum Drilling Rig Capacity (`750m` — Rated Equipment Capacity)",
+    "Deepest Completed Borehole (`500m` — Actual Completed Well)",
+    "Completed Projects Count"
+  ],
+  "chunk_index": 1,
+  "token_count": 334,
+  "char_count": 1220,
+  "has_overlap": true,
+  "overlap_tokens": 45,
+  "languages": ["en", "am"]
+}
+```
+
+*(Note: `languages` automatically records `"en"` for Latin script and `"am"` for Ethiopic/Amharic script—for example `["en", "am"]` on `company_profile.md`, `contact.md`, `services.md`, and `testimonials.md`. `overlap_tokens` measures the carried-over body text tokens from the previous chunk and excludes repeated Markdown structural headings, while `token_count` counts the full rendered chunk including all headings so `max_tokens` is always respected.)*
+
+#### 6. How the Chunking Service Fits Into the Backend Architecture
+```text
+backend/knowledge_base/*.md  (7 approved source files — never modified)
+        │
+        ▼
+app/services/chunking.py     (Milestone 2: pure text -> DocumentChunkData[])
+        │
+        ▼  [Future Milestone 3+]
+Gemini Embedding Service     (gemini-embedding-001 -> 768-dim float vectors)
+        │
+        ▼
+app/db/models.py             (Document + DocumentChunk -> Neon PostgreSQL)
+```
+Keeping chunking as a stateless service in `backend/app/services/chunking.py` (with zero database or Gemini API dependencies) makes it fast to test offline and easy to reuse from future ingestion scripts or admin endpoints.
+
+#### 7. Files Created or Modified in Milestone 2
+- **Created:** `backend/app/services/chunking.py` — Markdown-aware chunking service, configuration/output dataclasses, bilingual token estimator, and file helper.
+- **Created:** `backend/tests/test_chunking.py` — Automated unit tests covering edge cases and all seven approved knowledge-base files.
+- **Modified:** `docs/LEARNING_GUIDE.md` — Added this Milestone 2 engineering guide and updated the Phase Log.
+
+*(No source knowledge-base files, database models, Alembic migrations, or dependency files were modified.)*
+
+#### 8. Important Functions & Classes in `backend/app/services/chunking.py`
+| Symbol | Responsibility |
+|---|---|
+| `ChunkingConfig` | Validated configuration dataclass (`target_tokens=325`, `max_tokens=350`, `overlap_tokens=45`, `min_merge_tokens=120`). |
+| `DocumentChunkData` | Immutable output dataclass holding `chunk_index`, `content`, `token_count`, `source_path`, `document_title`, `section_heading`, `heading_path`, and `metadata`. |
+| `estimate_tokens(text)` | Deterministic English + Amharic token estimator requiring no external BPE package. |
+| `detect_languages(text)` | Detects `"en"` and `"am"` scripts present in a chunk. |
+| `split_sentences(text)` | Splits English (`.`, `!`, `?`) and Amharic (`።`, `፧`, `፨`) prose while protecting decimals and abbreviations. |
+| `parse_markdown_sections(text)` | Parses `#`–`######` headings into `MarkdownSection` items with `heading_path` hierarchy. |
+| `chunk_markdown_document(content, ...)` | Core reusable chunker producing ordered `DocumentChunkData` items with metadata and boundary overlap. |
+| `chunk_markdown_file(file_path, ...)` | Reads a UTF-8 `.md` file from disk, computes a clean POSIX `source_path`, and runs `chunk_markdown_document`. |
+
+#### 9. How to Run and Understand the Tests
+Run all backend tests (or just the chunking suite) from the repository root:
+
+```powershell
+# Run the full backend test suite (33 tests)
+.\backend\.venv\Scripts\python.exe -m pytest backend\tests -v
+
+# Run only Milestone 2 chunking tests (12 tests)
+.\backend\.venv\Scripts\python.exe -m pytest backend\tests\test_chunking.py -v
+```
+
+What `backend/tests/test_chunking.py` verifies:
+- **Empty & heading-only inputs:** Returns `[]` safely without crashing.
+- **Invalid config validation:** Rejects `target_tokens <= 0`, `max_tokens < target_tokens`, or invalid/negative `overlap_tokens` and `min_merge_tokens`.
+- **Skipped headings & fenced code blocks:** Confirms `# H1` → `### H3` never emits a fake duplicate `##` heading, `#` lines inside code fences are ignored as headings, and oversized code blocks preserve opening/closing fences across splits.
+- **Bilingual sentence splitting & overlap:** Confirms `Mr.`, `B.Sc.`, `750.5 m` stay intact, Amharic `።` boundaries split cleanly, and consecutive English and Amharic chunks carry boundary overlap.
+- **Heading, list, and metadata preservation:** Confirms nested specs, numbers, `overlap_tokens`, and `metadata` fields persist cleanly in SQLAlchemy `Document` / `DocumentChunk` models.
+- **Long English & Amharic sections, long headings & tables:** Confirms long prose, grouped subsections with long headings + overlap, 34-row Markdown tables (repeating table headers), and unpunctuated runs stay within `max_tokens`.
+- **All 7 approved TWWD documents (exact line preservation):** Verifies every file in `backend/knowledge_base/` chunks into ordered `0..N-1` chunks (`<= 350` tokens each) with zero missing lines and zero unexpected duplicate lines outside the intentional overlap prefix.
+
+#### 10. What We Learned, Post-Review Corrections & Remaining Limitations
+- **What we learned:** Real-world technical Markdown mixes English headings, Amharic translations, nested spec lists, and abbreviations (`B.Sc.`, `750.5 m`). Grouping small subsections intact prevents project/equipment cards from splitting awkwardly across chunks, and counting Ethiopic characters carefully prevents Amharic sections from exceeding token limits.
+- **Post-review corrections applied:**
+  - Tracked `parent_h2` explicitly on `MarkdownSection` so `# H1` followed by `### H3` never emits a duplicate `##` heading.
+  - Corrected `estimate_tokens()`'s docstring to match its exact `ceil(len / 5)`, `ceil(len / 2)`, and `ceil(len / 3)` implementation.
+  - Enforced `max_tokens` strictly using full rendered header + overlap + body accounting (`fit_overlap_for_blocks()` and `start_new_chunk_with_unit()`), and recomputed `overlap_tokens` from the actual retained overlap blocks.
+  - Corrected the `company_profile.md` sample metadata JSON above (`char_count: 1220`, 4 `sections` entries).
+- **Remaining limitations (acceptable for Milestone 2):**
+  - `estimate_tokens()` is a deterministic heuristic rather than Gemini's exact SentencePiece tokenizer, so actual API token counts may differ slightly.
+  - `detect_languages()` detects `"en"` from any `[A-Za-z]` character, meaning a purely Amharic document containing an English URL or Markdown code fence language tag (e.g., ````python`) will report `["en", "am"]`.
+- **What comes next (Milestone 3+):** Connect `chunk_markdown_file()` to the Gemini embedding service (`gemini-embedding-001`, `output_dimensionality=768`, `task_type="RETRIEVAL_DOCUMENT"`) and persist `Document` + `DocumentChunk` rows into Neon PostgreSQL via SQLAlchemy.
+
+---
+
 ## Phase Log (Updated After Each Phase)
 
 - **Phase 0:** Documentation & company-facts verification checklist created; Python/credential pre-check completed; live Gemini SDK check pending user API key configuration.
 - **Phase 1:** Standalone `backend/` FastAPI foundation, typed settings (`config.py`), CORS configuration, `/health`, and truthful `/ready` implemented and tested locally in `backend/.venv`.
 - **Phase 2 (Completed — Verified on Neon):** SQLAlchemy + `psycopg[binary]` + Alembic setup, `ContactInquiry` model, and `POST /api/v1/contact` implemented. Neon migration `0001_contact_inquiries` successfully applied and verified. Database schema and indexes confirmed, pgvector 0.8.7 preserved, `/health` and `/ready` returned HTTP 200, and contact API returned HTTP 201 with successful Neon persistence verification and test-record cleanup. Automated tests: 13 passed.
-- **Phase 3 (In Progress):** Live Gemini verification: API key detection successful; model listing successful; gemini-embedding-001 verified at 768 dimensions for both retrieval task types. Flash generation remains unverified because of capacity/quota interruptions.
+- **Phase 3 (In Progress):**
+  - *Gemini Pre-check:* API key detection and model listing succeeded; `gemini-embedding-001` verified at 768 dimensions for both retrieval task types; Flash generation remains unverified due to capacity/quota interruptions.
+  - *Milestone 1 (Completed — Applied to Neon):* Added `Document` and `DocumentChunk` ORM models plus Alembic migration `0002_documents_and_chunks` (21 tests passing, committed at `917634c`).
+  - *Milestone 2 (Completed Locally):* Implemented reusable Markdown-aware chunking service (`backend/app/services/chunking.py`) supporting English and Amharic, heading/metadata preservation, 300–350 token sizing with ~40–50 token overlap, post-review edge-case fixes, and all 7 approved knowledge-base files (33 tests passing).
 - Phase 4–7: Pending.
