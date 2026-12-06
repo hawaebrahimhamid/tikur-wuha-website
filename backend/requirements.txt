@@ -1,0 +1,10 @@
+# Phase 1 Foundation Dependencies
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+pydantic-settings>=2.4.0,<3.0.0
+
+# Phase 2 Database & Validation Dependencies (lightweight — no PyTorch, no local ML models)
+sqlalchemy>=2.0.30,<3.0.0
+psycopg[binary]>=3.2.0,<4.0.0
+alembic>=1.13.0,<2.0.0
+email-validator>=2.1.0,<3.0.0
