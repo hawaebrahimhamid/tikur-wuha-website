@@ -500,6 +500,50 @@ Retry generation verification when the available tool quota and model capacity p
 
 ---
 
+### Milestone 1 — RAG Database Models & Alembic Migration 0002
+
+**Status: Implemented Locally (Migration Not Applied to Neon Yet) — December 6, 2026**
+
+In this milestone, we added the SQLAlchemy ORM models (`Document` and `DocumentChunk` in `backend/app/db/models.py`) and Alembic migration `0002_create_documents_and_chunks.py` to prepare PostgreSQL for TWWD's future RAG knowledge base—while leaving `contact_inquiries`, Neon data, and ingestion/embedding logic untouched.
+
+#### 1. `documents` vs. `document_chunks` (Why Two Tables?)
+Instead of stuffing an entire Markdown file into one giant vector row, a RAG knowledge base splits storage into a **parent table** (`documents`) and a **child table** (`document_chunks`):
+
+- **`documents` (one row per source file):** Tracks file-level identity and change detection: `source_path` (unique path like `knowledge_base/company_profile.md`), `title`, `content_hash` (64-character SHA-256 fingerprint), `version` (starts at `1` and increments when updated), `metadata` (`JSONB`), and `created_at` / `updated_at` timestamps. If an approved document has not changed, comparing `content_hash` lets future ingestion skip re-embedding it.
+- **`document_chunks` (many rows per document):** Stores the smaller searchable passages cut from a document: `chunk_index` (`0, 1, 2, ...`), `content` (passage text), `metadata` (`JSONB`, e.g., section heading), `embedding` (`VECTOR(768)`), and `created_at`. Breaking long documents into focused chunks lets vector search retrieve *just the relevant paragraph* for a visitor's question instead of sending the whole file to Gemini.
+
+#### 2. UUID Primary Keys & Foreign Keys (`ON DELETE CASCADE`)
+- **UUID (`Uuid(as_uuid=True)`):** Unlike auto-incrementing integers (`1, 2, 3`), a **UUID** (e.g., `550e8400-e29b-41d4-a716-446655440000`) is a globally unique 128-bit identifier generated safely in Python (`uuid.uuid4`) before insertion. It avoids ID collisions across environments and does not leak row counts.
+- **Foreign Key (`document_id -> documents.id`):** Links every `document_chunks` row back to its parent `documents` row so PostgreSQL guarantees a chunk cannot point to a non-existent document.
+- **`ON DELETE CASCADE`:** When a parent `Document` is deleted (or replaced during re-ingestion), PostgreSQL automatically deletes all of its child `DocumentChunk` rows so orphaned chunks are never left behind.
+
+#### 3. `JSONB` Metadata (and `doc_metadata` / `chunk_metadata` in Python)
+- **`JSONB` (Binary JSON in PostgreSQL):** Stores flexible key-value metadata (for example `{"category": "services", "section": "Borehole Drilling"}`) in a fast, parsed binary format inside PostgreSQL without requiring a new migration for every optional tag.
+- **Why Python uses `doc_metadata` / `chunk_metadata`:** In SQLAlchemy, `Base.metadata` is a reserved attribute holding table definitions. Naming the Python attributes `doc_metadata` and `chunk_metadata` while mapping both to the database column `"metadata"` keeps the SQL schema clean without colliding with SQLAlchemy's `DeclarativeBase`.
+- **SQLite Test Compatibility:** In `models.py`, `JSONB().with_variant(JSON(), "sqlite")` compiles to real `JSONB` on PostgreSQL/Neon while falling back to standard `JSON` when unit tests run against in-memory SQLite.
+
+#### 4. `Vector(768)` Embedding Column
+- `embedding` uses `pgvector.sqlalchemy.Vector(768)` (compiled to `VECTOR(768)` in PostgreSQL).
+- Each row stores the 768 floating-point numbers produced by `gemini-embedding-001` (`output_dimensionality=768`). Locking the column to `768` dimensions makes PostgreSQL reject mismatched vector lengths at write time.
+
+#### 5. Indexes & Constraints (And Why No HNSW Index Yet)
+- **Constraints enforce data rules at the database level:**
+  - `uq_documents_source_path`: Prevents duplicate rows for the same `source_path`.
+  - `uq_document_chunks_document_id_chunk_index`: Prevents two chunks in the same document from sharing the same `chunk_index`.
+  - `ck_documents_version_positive` (`version >= 1`), `ck_documents_content_hash_length` (`length(content_hash) = 64`), and `ck_document_chunks_chunk_index_non_negative` (`chunk_index >= 0`): Catch invalid values even outside Python.
+- **Indexes speed up lookups:**
+  - `ix_documents_content_hash` and `ix_documents_updated_at` on `documents`.
+  - `ix_document_chunks_document_id` and `ix_document_chunks_created_at` on `document_chunks` (in addition to the unique B-tree index backing `uq_documents_source_path`).
+- **Why no HNSW index yet:** An HNSW approximate nearest-neighbor vector index is only needed once we implement vector retrieval and tune distance operators (such as cosine distance) in a later milestone. Deferring it keeps Milestone 1 focused strictly on core table structure.
+
+#### 6. What Migration `0002` Changes
+- File: `backend/alembic/versions/0002_create_documents_and_chunks.py`
+- Revision: `0002_documents_and_chunks` (revises `0001_contact_inquiries`)
+- **`upgrade()`:** Creates `documents`, `document_chunks`, their primary keys, unique constraints, check constraints, `ON DELETE CASCADE` foreign key, and B-tree indexes—while leaving `contact_inquiries` and the pre-installed Neon `vector` extension untouched.
+- **`downgrade()`:** Drops `document_chunks` indexes and table first, then `documents` indexes and table (reverse dependency order), cleanly returning the schema to `0001_contact_inquiries`.
+
+---
+
 ## Phase Log (Updated After Each Phase)
 
 - **Phase 0:** Documentation & company-facts verification checklist created; Python/credential pre-check completed; live Gemini SDK check pending user API key configuration.
