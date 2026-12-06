@@ -24,7 +24,7 @@ This living guide documents the architecture, implementation decisions, commands
    ├─ Admin Endpoints (X-Admin-Key): POST /api/v1/admin/ingest, GET /api/v1/admin/inquiries
    └─ Remote AI Calls (google-genai SDK — zero local PyTorch/Sentence-Transformers)
          ├─ Embeddings: gemini-embedding-001 (output_dimensionality=768)
-         └─ Generation: Verified Gemini Flash model (centralized in config)
+         └─ Generation: Gemini Flash model (successful generation verification pending)
 
 [Database (Neon PostgreSQL + pgvector)]
    ├─ documents (source metadata + SHA-256 content hash)
@@ -284,9 +284,226 @@ POST /api/v1/contact (JSON body)
 
 ---
 
+
+---
+
+## Phase 3 — RAG Knowledge Base & Gemini Integration
+
+### Step 2.1 — Install Gemini SDK and pgvector Python Package
+
+**Status: Partially Completed — December 6, 2026**
+
+### 1. What Did We Install?
+
+We installed two Python packages inside the existing `backend/.venv` virtual environment:
+
+| Package | Installed version | Purpose |
+|---|---:|---|
+| `google-genai` | 3.7.0 | Google's official Python SDK for communicating with Gemini models and generating text embeddings |
+| `pgvector` | 0.5.1 | Allows SQLAlchemy and Python to work with PostgreSQL vector data |
+
+### 2. What Is the Google GenAI SDK?
+
+An SDK (Software Development Kit) is a collection of tools that makes it easier for developers to communicate with an external service.
+
+The `google-genai` package lets our Python backend communicate with Google's Gemini API.
+
+For TWWD, we will use it for two AI tasks:
+
+1. **Text embeddings:** Convert approved company knowledge into numerical vectors for semantic search.
+2. **Text generation:** Allow the AI assistant to generate answers using retrieved TWWD information.
+
+Example of the SDK import:
+
+```python
+from google import genai
+from google.genai import types
+```
+
+Creating a client:
+
+```python
+client = genai.Client()
+```
+
+The client will use the Gemini API key configured securely in the backend environment. We have not made any live API calls in this installation step.
+
+### 3. What Is pgvector?
+
+A normal PostgreSQL database stores information such as names, emails, phone numbers, and messages.
+
+A vector database also stores numerical representations of text called **embeddings**.
+
+For example:
+
+```text
+Question:
+"How deep can TWWD drill?"
+
+Embedding:
+[0.12, -0.45, 0.78, ...]
+```
+
+The vector represents semantic information rather than ordinary readable text.
+
+The Neon database already has the PostgreSQL `vector` extension installed. The Python `pgvector` package allows our SQLAlchemy models to define and work with vector columns.
+
+Our planned embedding configuration is:
+
+```text
+Model: gemini-embedding-001
+Dimensions: 768
+Database type: VECTOR(768)
+```
+
+**Important distinction:**
+- PostgreSQL `vector` extension: installed on the Neon database.
+- Python `pgvector` package: installed in `backend/.venv`.
+- They work together, but they are not the same installation.
+
+### 4. Why Did We Choose These Packages?
+
+We selected these packages because the backend will run with a limited memory budget (Render Free plan: 512 MB).
+
+Gemini performs embedding and generation remotely through Google's API. This avoids running large local machine-learning models.
+
+We deliberately did not install:
+- PyTorch
+- SentenceTransformers
+- Local embedding models
+
+This keeps the backend dependency footprint smaller.
+
+### 5. How Did We Install Them?
+
+From the repository's `backend/` directory, we used the existing virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install google-genai pgvector
+```
+
+We checked dependency compatibility before installation using pip's dry-run mode.
+
+The dry run reported no dependency conflicts.
+
+### 6. Why Pin Exact Package Versions?
+
+In `backend/requirements.txt`, we added:
+
+```text
+# Phase 3 Gemini SDK & pgvector Dependencies
+google-genai==3.7.0
+pgvector==0.5.1
+```
+
+Pinning versions means another developer or deployment environment can install the same versions rather than unexpectedly receiving newer releases.
+
+This improves reproducibility and makes debugging easier.
+
+### 7. How Did We Verify Installation?
+
+We verified the installed package versions and imported the required classes:
+
+```python
+import importlib.metadata as metadata
+from google import genai
+from google.genai import types
+from pgvector.sqlalchemy import Vector
+
+print(metadata.version("google-genai"))
+print(metadata.version("pgvector"))
+```
+
+Expected versions:
+
+```text
+3.7.0
+0.5.1
+```
+
+The imports succeeded.
+
+We also ran the existing backend tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
+
+Result:
+
+```text
+13 passed
+```
+
+### 8. What Did We Not Do Yet?
+
+This step only installed dependencies.
+
+We did not:
+- Configure or expose a Gemini API key.
+- Make live Gemini API calls.
+- Create database migrations.
+- Create document or embedding tables.
+- Implement the document ingestion pipeline.
+- Modify frontend files.
+- Commit or push these changes.
+
+These tasks belong to subsequent Phase 3 steps.
+
+### 9. Learning Checkpoint
+
+Make sure you understand these concepts before continuing:
+
+- **SDK:** A developer toolkit for communicating with an external service.
+- **Embedding:** A numerical representation of text meaning.
+- **Vector:** A list of numerical values.
+- **Dimensions:** The number of values in an embedding (768 in our planned configuration).
+- **pgvector:** PostgreSQL extension and associated Python tooling for storing and searching vectors.
+- **Dependency pinning:** Fixing a package to a specific version.
+- **Virtual environment:** An isolated Python environment for project dependencies.
+
+---
+
+### Step 2.2 — Gemini API Configuration & Live Model Verification
+
+**Status: Completed — December 6, 2026**
+
+#### 1. Configuration & `.env` Loading Inspection
+- `backend/app/core/config.py` uses `pydantic-settings` (`SettingsConfigDict(env_file=".env", extra="ignore")`). Because `extra="ignore"` ignores keys not yet declared on `Settings`, `GEMINI_API_KEY` is safely present in `backend/.env` (`53` characters detected via `python-dotenv`, never printed or logged) and will be added as an explicit typed field on `Settings` in the next Phase 3 step alongside `backend/.env.example`.
+
+#### 2. Beginner-Friendly Concepts
+- **API Key (`GEMINI_API_KEY`):** A private credential string that authenticates your backend with Google's Gemini servers and tracks usage/billing. It must stay strictly in gitignored `backend/.env` or hosting environment variables—never in frontend code, Git commits, logs, or chat output.
+- **Model IDs:** Specific version names identifying which AI model handles your request (e.g., `gemini-embedding-001` for converting text to vectors vs. `gemini-3.8-flash` for fast text generation). Model catalogs evolve over time, so we verify live availability with `client.models.list()` instead of guessing.
+- **Embedding Task Types (`RETRIEVAL_DOCUMENT` vs. `RETRIEVAL_QUERY`):**
+  - `RETRIEVAL_DOCUMENT` optimizes embeddings for stored knowledge-base passages (company profile, projects, equipment).
+  - `RETRIEVAL_QUERY` optimizes embeddings for short visitor questions so they match relevant stored passages accurately.
+- **Vector Dimensions (`768`):** The exact length of the floating-point array returned for each text chunk or question. Explicitly setting `output_dimensionality=768` guarantees both stored `document_chunks` (`VECTOR(768)`) and runtime query embeddings match.
+- **Thinking Tokens (`thoughts_token_count`):** Modern reasoning Flash models (such as `gemini-3.8-flash`) use internal thinking tokens before producing visible answer text. If `max_output_tokens` is set too low (for example `16` or `128`), the model can hit `FinishReason.MAX_TOKENS` before completing its visible reply—so production RAG generation should allocate an adequate `max_output_tokens` budget (e.g., `1024+`).
+
+#### 3. Live Verification Results (`google-genai==3.7.0`)
+- **Credential check:** `backend/.env` exists; `GEMINI_API_KEY` detected (`True`, `53` chars, value not exposed).
+- **Available Embedding Models Discovered:** `models/gemini-embedding-001`, `models/gemini-embedding-2`.
+- **Available Flash Generation Models Discovered:** `models/gemini-2.5-flash`, `models/gemini-2.5-flash-lite`, `models/gemini-2.5-flash-image`, `models/gemini-3.1-flash-lite`, `models/gemini-3.1-flash-image`, `models/gemini-3.1-flash-lite-image`, `models/gemini-3.5-flash`, `models/gemini-3.5-flash-lite`, `models/gemini-omni-flash-preview`, `models/gemini-3.6-flash`, `models/gemini-3.7-flash`, `models/gemini-3.8-flash`.
+- **Embedding Verification (`gemini-embedding-001`, `output_dimensionality=768`):**
+  - `RETRIEVAL_DOCUMENT` → `768` `float` dimensions (Verified).
+  - `RETRIEVAL_QUERY` → `768` `float` dimensions (Verified).
+- **Generation Verification (`gemini-3.8-flash`):**
+  Model discovery: gemini-3.8-flash appeared in the model listing.
+
+Initial generation probes with max_output_tokens=16 and 128 did not produce a complete visible response; one returned FinishReason.MAX_TOKENS.
+
+A subsequent generation attempt with max_output_tokens=512 was interrupted by an Antigravity individual quota limit. An earlier request also encountered a server capacity error (503).
+
+Result: Flash text generation is NOT yet verified successfully. Model listing confirms discovery, not successful generation.
+
+Retry generation verification when the available tool quota and model capacity permit it. Do not mark this test complete until a request returns a complete response.
+
+---
+
 ## Phase Log (Updated After Each Phase)
 
 - **Phase 0:** Documentation & company-facts verification checklist created; Python/credential pre-check completed; live Gemini SDK check pending user API key configuration.
 - **Phase 1:** Standalone `backend/` FastAPI foundation, typed settings (`config.py`), CORS configuration, `/health`, and truthful `/ready` implemented and tested locally in `backend/.venv`.
 - **Phase 2 (Completed — Verified on Neon):** SQLAlchemy + `psycopg[binary]` + Alembic setup, `ContactInquiry` model, and `POST /api/v1/contact` implemented. Neon migration `0001_contact_inquiries` successfully applied and verified. Database schema and indexes confirmed, pgvector 0.8.7 preserved, `/health` and `/ready` returned HTTP 200, and contact API returned HTTP 201 with successful Neon persistence verification and test-record cleanup. Automated tests: 13 passed.
-- **Phase 3–7:** *Pending approval.*
+- **Phase 3 (In Progress):** Live Gemini verification: API key detection successful; model listing successful; gemini-embedding-001 verified at 768 dimensions for both retrieval task types. Flash generation remains unverified because of capacity/quota interruptions.
+- Phase 4–7: Pending.

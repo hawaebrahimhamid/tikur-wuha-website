@@ -8,3 +8,7 @@ sqlalchemy>=2.0.30,<3.0.0
 psycopg[binary]>=3.2.0,<4.0.0
 alembic>=1.13.0,<2.0.0
 email-validator>=2.1.0,<3.0.0
+
+# Phase 3 Gemini SDK & pgvector Dependencies (exact pins)
+google-genai==3.7.0
+pgvector==0.5.1
