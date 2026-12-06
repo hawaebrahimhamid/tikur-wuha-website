@@ -686,6 +686,112 @@ What `backend/tests/test_chunking.py` verifies:
 
 ---
 
+### Milestone 3 — Gemini Embedding Service
+
+**Status: Implemented & Tested (Mocked Unit Tests; No Neon Writes Yet) — December 6, 2026**
+
+In Milestone 3, we implemented the synchronous Gemini embedding service in `backend/app/services/embeddings.py` and declared explicit Gemini settings in `backend/app/core/config.py` and `backend/.env.example`. This service converts English and Amharic text chunks or user questions into validated 768-dimensional vectors using `gemini-embedding-001`.
+
+#### 1. What Is an Embedding?
+An **embedding** is a fixed-length list of floating-point numbers (for example `[0.018, -0.042, 0.091, ...]`) that represents the *semantic meaning* of text. Unlike keyword matching (which fails when a visitor asks about `"water well capacity"` instead of `"borehole depth"`), embeddings place texts with similar meanings close together in vector space.
+
+#### 2. How Text Becomes a Numerical Vector
+1. Our backend validates that the input text is non-empty (English, Amharic, or mixed).
+2. The `google-genai` SDK sends the text over HTTPS to Google's Gemini Embeddings API (`gemini-embedding-001`).
+3. The model encodes the text's meaning into a 768-number `float` array.
+4. Our service validates that the returned array has length `768` and only finite numbers (`math.isfinite`) before returning an `EmbeddingResult` or `ChunkEmbeddingResult`.
+
+#### 3. Why We Chose `gemini-embedding-001`
+- **Verified availability:** Live Phase 3 pre-checks confirmed `models/gemini-embedding-001` is active for our API key and supports `output_dimensionality=768`.
+- **Multilingual support:** Handles both English and Amharic queries/passages in the same embedding space.
+- **Zero local RAM overhead:** Runs remotely via Google's API instead of loading PyTorch or local embedding models inside Render's 512 MB memory limit.
+
+#### 4. What 768 Dimensions Mean
+Each vector returned by our service contains **768 floating-point coordinates**. Using `768` dimensions (via `output_dimensionality=768`) instead of larger defaults saves storage and vector-index memory in PostgreSQL while matching the `Vector(768)` column defined in `backend/app/db/models.py` (`DocumentChunk.embedding`). Both `EmbeddingConfig` and `_validate_embedding_vectors()` strictly enforce `768` dimensions so a mismatched vector can never reach the database.
+
+#### 5. Document Embeddings vs. Query Embeddings
+Even though both produce 768-dimensional vectors, knowledge-base passages and user search questions serve opposite roles:
+- **Document embeddings (`embed_document`, `embed_documents`, `embed_chunks`):** Represent multi-sentence reference passages from `backend/knowledge_base/*.md` (and may carry the document's `title`).
+- **Query embeddings (`embed_query`):** Represent short, often conversational visitor questions (e.g., *"How deep can TWWD drill?"* or *"ጥቁር ውሃ እስከ ስንት ሜትር ይቆፍራል?"*).
+
+#### 6. Retrieval Task Types (`RETRIEVAL_DOCUMENT` vs. `RETRIEVAL_QUERY`)
+Gemini's `EmbedContentConfig` accepts a `task_type` hint (`EmbeddingTaskType` enum in `embeddings.py`):
+- **`RETRIEVAL_DOCUMENT`:** Optimizes embeddings for stored knowledge-base chunks during ingestion (supports `title` metadata).
+- **`RETRIEVAL_QUERY`:** Optimizes embeddings for runtime search queries so they align closely with the stored document vectors (never sends `title`).
+
+#### 7. How the Google Gen AI SDK Works (`google-genai==3.7.0`)
+In `embeddings.py`, `create_genai_client()` creates a `genai.Client(api_key=..., http_options=types.HttpOptions(timeout=timeout_ms))` (note that `HttpOptions.timeout` is in **milliseconds**). Requests call:
+
+```python
+client.models.embed_content(
+    model="gemini-embedding-001",
+    contents=payload,  # single str or list[str] for batched chunks
+    config=genai_types.EmbedContentConfig(
+        task_type=task_type.value,
+        output_dimensionality=768,
+        title=title if task_type == EmbeddingTaskType.RETRIEVAL_DOCUMENT else None,
+    ),
+)
+```
+
+Batching consecutive chunks (`batch_size=32`) reduces HTTP round-trips when preparing multiple chunks from the same document.
+
+#### 8. How API Keys Are Configured Securely
+- `backend/app/core/config.py` declares `GEMINI_API_KEY: str | None = None`, `GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"`, and `GEMINI_EMBEDDING_DIMENSIONS: int = 768` on `Settings`, loaded from environment variables or gitignored `backend/.env`.
+- `backend/.env.example` documents safe placeholder values without real secrets.
+- `get_gemini_api_key()` raises `EmbeddingConfigurationError` if the key is missing or blank, and **never logs or includes the key string in logs or exception messages**.
+
+#### 9. How the Service Handles Errors
+`backend/app/services/embeddings.py` uses explicit exception types and retry classification:
+- **`EmbeddingConfigurationError`:** Missing/blank `GEMINI_API_KEY`, invalid model name, or dimensions != `768`.
+- **`EmbeddingValidationError`:** Empty/whitespace input text, empty chunk list, wrong vector count, wrong dimension count, or non-finite (`NaN`/`Inf`) values (never retried).
+- **Transient retries (`_classify_api_exception` + `_embed_batch_with_retry`):** Automatically retries `genai_errors.ServerError` (5xx), `genai_errors.ClientError` with status `408` or `429` (rate limits), and `httpx.TimeoutException` / `httpx.TransportError` / `TimeoutError` / `ConnectionError` with exponential backoff (`retry_backoff_seconds * (2 ** attempt)`).
+- **Non-retryable `EmbeddingAPIError`:** Client errors such as `400`, `401`, `403`, or `404` fail fast on attempt 1 without wasted retries or secret leakage.
+
+#### 10. Functions & Classes in `backend/app/services/embeddings.py`
+| Symbol | Responsibility |
+|---|---|
+| `EmbeddingTaskType` | Enum separating `RETRIEVAL_DOCUMENT` and `RETRIEVAL_QUERY`. |
+| `EmbeddingConfig` | Validated config dataclass (`gemini-embedding-001`, `768` dims, timeout, retries, batch size) with `from_settings()`. |
+| `EmbeddingResult` / `ChunkEmbeddingResult` | Typed output dataclasses holding validated 768-dim `float` vectors (and linked `DocumentChunkData`). |
+| `get_gemini_api_key()` / `create_genai_client()` | Securely reads `GEMINI_API_KEY` from `Settings` and builds a timeout-configured `genai.Client`. |
+| `_validate_embedding_vectors()` | Verifies vector count, exact `768` length, numeric type, and `math.isfinite`. |
+| `_classify_api_exception()` | Separates transient 5xx/429/network failures from non-retryable 4xx errors without leaking secrets. |
+| `GeminiEmbeddingService` | Synchronous service providing `embed_text()`, `embed_document()`, `embed_documents()`, `embed_query()`, and `embed_chunks()`. |
+| `embed_document()`, `embed_query()`, `embed_chunks()` | Module-level convenience helpers matching `contact.py` and `chunking.py`. |
+
+#### 11. How to Run and Understand the Tests
+All automated embedding tests use `MagicMock` / `monkeypatch`—no real Gemini API calls are made:
+
+```powershell
+# Run the full backend test suite (45 tests)
+.\backend\.venv\Scripts\python.exe -m pytest backend\tests -v
+
+# Run only Milestone 3 embedding tests (12 tests)
+.\backend\.venv\Scripts\python.exe -m pytest backend\tests\test_embeddings.py -v
+```
+
+`backend/tests/test_embeddings.py` verifies:
+- Config validation (`768` dimensions required, positive timeout/batch size, non-negative retries).
+- Missing `GEMINI_API_KEY` raises `EmbeddingConfigurationError`.
+- `create_genai_client()` converts timeout seconds to milliseconds (`HttpOptions.timeout`).
+- `embed_document()` and `embed_query()` send `RETRIEVAL_DOCUMENT` (with `title`) and `RETRIEVAL_QUERY` (without `title`) at `768` dimensions.
+- English and Amharic strings pass through cleanly.
+- Empty/whitespace inputs raise `EmbeddingValidationError` with zero API calls.
+- Invalid dimensions (`3072`), empty responses, and `NaN` values raise `EmbeddingValidationError`.
+- Transient `503 ServerError`, `ReadTimeout`, and `429` errors retry with exponential backoff; `403` fails fast on attempt 1 without leaking the API key in logs or exceptions.
+- `embed_chunks()` batches Milestone 2 `DocumentChunkData` objects by `batch_size` and `document_title`.
+
+#### 12. How This Service Connects to Milestone 2
+Milestone 2 (`app/services/chunking.py`) turns Markdown files into `DocumentChunkData` objects. Milestone 3 (`embed_chunks()`) accepts those exact `DocumentChunkData` objects, groups consecutive chunks by `document_title`, calls `gemini-embedding-001` with `task_type="RETRIEVAL_DOCUMENT"` and `output_dimensionality=768`, and outputs `ChunkEmbeddingResult` pairs ready for storage.
+
+#### 13. Why Database Ingestion Belongs to Milestone 4
+Keeping embedding generation separate from PostgreSQL writes keeps each layer clean and independently testable:
+- Milestone 3 can be tested purely with mocked SDK calls (no database transactions needed).
+- Milestone 4 will combine Milestone 1 (`Document`, `DocumentChunk`), Milestone 2 (`chunk_markdown_file`), and Milestone 3 (`embed_chunks`) inside an idempotent ingestion pipeline that checks `content_hash`, replaces stale chunks atomically, and writes real 768-dim vectors into Neon.
+
+---
+
 ## Phase Log (Updated After Each Phase)
 
 - **Phase 0:** Documentation & company-facts verification checklist created; Python/credential pre-check completed; live Gemini SDK check pending user API key configuration.
@@ -694,5 +800,6 @@ What `backend/tests/test_chunking.py` verifies:
 - **Phase 3 (In Progress):**
   - *Gemini Pre-check:* API key detection and model listing succeeded; `gemini-embedding-001` verified at 768 dimensions for both retrieval task types; Flash generation remains unverified due to capacity/quota interruptions.
   - *Milestone 1 (Completed — Applied to Neon):* Added `Document` and `DocumentChunk` ORM models plus Alembic migration `0002_documents_and_chunks` (21 tests passing, committed at `917634c`).
-  - *Milestone 2 (Completed Locally):* Implemented reusable Markdown-aware chunking service (`backend/app/services/chunking.py`) supporting English and Amharic, heading/metadata preservation, 300–350 token sizing with ~40–50 token overlap, post-review edge-case fixes, and all 7 approved knowledge-base files (33 tests passing).
+  - *Milestone 2 (Completed & Committed — `6c3916c`):* Implemented reusable Markdown-aware chunking service (`backend/app/services/chunking.py`) supporting English and Amharic, heading/metadata preservation, 300–350 token sizing with ~40–50 token overlap, post-review edge-case fixes, and all 7 approved knowledge-base files (33 tests passing).
+  - *Milestone 3 (Completed Locally):* Added typed Gemini settings (`config.py`, `.env.example`) and synchronous embedding service (`backend/app/services/embeddings.py`) using `google-genai==3.7.0`, `gemini-embedding-001`, 768-dim validation, `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types, retry handling, and mocked unit tests (45 tests passing).
 - Phase 4–7: Pending.

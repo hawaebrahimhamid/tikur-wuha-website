@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     DB_POOL_RECYCLE: int = 300
     DB_CONNECT_TIMEOUT_SECONDS: int = 10
 
+    # Gemini AI configuration (kept optional at import time so /health and non-AI
+    # routes remain operational even if GEMINI_API_KEY is not configured yet).
+    GEMINI_API_KEY: str | None = None
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    GEMINI_EMBEDDING_DIMENSIONS: int = 768
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
