@@ -1,115 +1,362 @@
-# TIKUR WUHA WELL DRILLING AND RELATED WORK PLC
-### Grade One Water Well Drilling & Rehabilitation General Contractor
-**Certificate No.:** WWDC/1/260  
-**Headquarters:** Addis Ababa, Ethiopia  
-**Telephones:** +251 91 120 4016 / +251 91 168 8345  
-**Email:** info@tikurwuha.com  
+# Tikur Wuha Well Drilling & Related Work PLC
 
----
+A bilingual company website and AI-assisted information platform for **Tikur Wuha Well Drilling & Related Work PLC**, a Grade One Water Well Drilling & Rehabilitation General Contractor based in Addis Ababa, Ethiopia.
 
-## 1. Project Overview
+The project combines a Next.js frontend with a FastAPI backend, Neon PostgreSQL, and pgvector to support the company's digital presence and the planned retrieval-augmented generation (RAG) knowledge assistant.
 
-This is the enterprise web application for **TIKUR WUHA WELL DRILLING AND RELATED WORK PLC** (ጥቁር ውሃ የውሃ ጉድጓድ ቁፋሮ እና ተዛማጅ ስራዎች ኃ/የተ/የግ/ማ), a certified **Grade One Water Well Drilling & Rehabilitation General Contractor** licensed by the Ministry of Water and Energy (WWDC/1/260) in Addis Ababa, Ethiopia.
+## Project Overview
 
-The platform showcases Tikur Wuha's capabilities:
-* **750m Maximum Drilling Depth** using heavy rotary mud circulation and high-pressure down-the-hole (DTH) air percussion hammer systems.
-* **18+ Completed Production Wells** including high-profile institutional and municipal projects (450m Filwuha Towfik Mosque, 420m Sheger City Administration, 360m Ethiopian Airlines Group HQ).
-* **24/7 Two-Shift Field Operations** for non-stop field drilling, borehole mud conditioning, and accelerated project delivery.
-* **Hydrogeological Instrumentation** including ABEM Terrameter SAS 1000 geophysical resistivity logging, 72-hour constant-rate aquifer pumping tests, and high-pressure compressor well rehabilitation (25–30 bar).
-* **Floating Bilingual Technical AI Assistant** (English & Amharic) grounded strictly in verified TWWD company hydrogeological records and contact endpoints, refusing arbitrary price inventions and directing clients to formal office BOQ procedures.
+The website presents the company's services, equipment, projects, and contact information in English and Amharic.
 
----
+The backend provides the foundation for contact inquiry management and the AI knowledge-base pipeline.
 
-## 2. Tech Stack
+### Company Information
 
-* **Framework:** Next.js (App Router)
-* **Language:** TypeScript
-* **Styling & Design System:** Tailwind CSS v4
-* **Color Palette:**
-  * Deep Groundwater Navy: `#0A1F38`
-  * Aquifer Cyan-Teal: `#0E7490` (`#06B6D4`)
-  * Engineering Amber: `#D97706` (`#F59E0B`)
-  * Crisp Slate: `#F8FAFC`
-  * Card Surfaces: `#FFFFFF`
-  * Borders: `#E2E8F0`
-  * *Note: No plain pitch-black backgrounds are used.*
-* **Icons:** Lucide React & inline SVG engineering schematics
-* **Backend Chat Architecture:** Next.js API Route (`/api/chat`) with strict local semantic grounding and plug-and-play proxy support for a standalone FastAPI + pgvector microservice (`FASTAPI_PGVECTOR_URL`).
+- **Company:** Tikur Wuha Well Drilling & Related Work PLC
+- **Location:** Bole Sub-City, Woreda 06, Addis Ababa, Ethiopia
+- **Established:** July 2024
+- **Contractor classification:** Grade One Water Well Drilling & Rehabilitation General Contractor
+- **Certificate number:** WWDC/1/260
+- **Paid-up capital:** ETB 6,000,000
 
----
+The company's drilling rig has a **rated drilling capacity of 750 m**. Its deepest completed borehole documented in the project data is **500 m**. These are different measurements and should not be confused.
 
-## 3. 5-Page Architecture & Route Map
+Company information displayed on the website is maintained in `src/lib/twwd-data.ts`, the approved source of truth for the site's company data.
 
-| Route | Page Name | Description |
-|---|---|---|
-| `/` | **Home Page** | Multi-slide showcase: (1) Soundless hero video with Deep Navy-Teal gradient overlay, (2) Key metrics strip (750m depth, 18+ wells, 24/7 shifts, Grade 1), (3) Core services grid with imagery & schematics, (4) Flagship deep wells & clean contractor testimonial cards, (5) Quote invitation strip. |
-| `/about` | **About Us** | Corporate background, Grade One credential (WWDC/1/260), Ministry compliance, two-shift operations philosophy, and safety standards. |
-| `/equipment` | **Equipment Fleet** | Specifications of 750m rotary mud & DTH drilling rigs, 25-30 bar air compressors, ABEM SAS 1000 geophysical logging console, and aquifer pumping test setups. |
-| `/projects` | **Flagship Projects** | Case studies of the 450m Filwuha Towfik Mosque well, 420m Sheger City well, 360m Ethiopian Airlines well, and reference appraisal summaries from MIDROC Geo Exploration Service PLC and ASER Construction PLC. |
-| `/contact` | **Contact & Quotes** | Interactive site-specific drilling quote request form, strict price policy notice, Addis Ababa office address, direct telephone lines, and 24/7 emergency dispatch notice. |
-| `/api/chat` | **Technical AI Route** | Grounded question-answering route supporting English & Amharic, with strict rules against inventing ungrounded per-meter drilling costs. |
+## Technology Stack
 
----
+### Frontend
 
-## 4. Media Asset Paths
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Lucide React
 
-All static multimedia assets are housed under `public/`:
+### Backend
 
-* **Company Logo:** `public/images/twwd-logo.png`  
-  *(A dynamic fallback geometric hydrogeology rig & aquifer SVG is rendered automatically if this image is loading or missing).*
-* **Hero Background Video:** `public/videos/drilling-hero.mp4`
-* **Hero Video Poster / Rig Image:** `public/images/hero-rig.jpg`
-* **Rehabilitation Compressor Asset:** `public/images/compressor-pump.jpg`
-* **Geophysical Survey Asset:** `public/images/field-hydrogeology.jpg`
-* **Borehole & Casing Design Asset:** `public/images/borehole-design.jpg`
+- Python
+- FastAPI
+- SQLAlchemy
+- Alembic
+- Pydantic Settings
+- PostgreSQL
+- Neon
+- pgvector
+- Google Gen AI SDK
 
----
+### AI Knowledge Base
 
-## 5. Getting Started & Development
+- Gemini Embeddings (`gemini-embedding-001`)
+- 768-dimensional embedding vectors
+- Document ingestion and chunking
+- PostgreSQL persistence with pgvector
+
+### Deployment Targets
+
+- Frontend: Vercel
+- Backend: Render
+- Database: Neon PostgreSQL
+
+These are the project's intended deployment platforms; deployment and production readiness are separate project milestones.
+
+## Website Pages and Routes
+
+| Route | Description |
+|---|---|
+| `/` | Homepage |
+| `/about` | Company information |
+| `/equipment` | Drilling equipment and technical capabilities |
+| `/projects` | Project portfolio |
+| `/contact` | Contact and inquiry form |
+| `/api/chat` | Frontend AI chat route |
+
+The website also supports English and Amharic interfaces.
+
+## Repository Structure
+
+```text
+tikur-wuha-website/
+├── backend/
+│   ├── alembic/
+│   │   └── versions/
+│   ├── app/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── schemas/
+│   │   └── services/
+│   ├── knowledge_base/
+│   ├── tests/
+│   ├── .env.example
+│   ├── alembic.ini
+│   ├── requirements.txt
+│   └── requirements-dev.txt
+├── docs/
+│   └── LEARNING_GUIDE.md
+├── public/
+├── src/
+│   ├── app/
+│   ├── components/
+│   └── lib/
+│       └── twwd-data.ts
+├── package.json
+└── README.md
+```
+
+## Getting Started
 
 ### Prerequisites
-* **Node.js:** v18.17+ or v20+
-* **npm:** v9+ or v10+
 
-### Installation
-Clone or navigate to the project directory:
+Install the following before running the project:
+
+- Node.js 20.9 or later
+- npm
+- Python 3.11 or later
+- Git
+- A Neon PostgreSQL database for database-backed backend features
+- A Google Gemini API key for embedding generation
+
+### 1. Clone the Repository
+
 ```bash
+git clone https://github.com/hawaebrahimhamid/tikur-wuha-website.git
 cd tikur-wuha-website
+```
+
+### 2. Run the Frontend
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
-### Run the Development Server
+Start the development server:
+
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to explore the website.
+Open:
 
-### Production Build
+```text
+http://localhost:3000
+```
+
+Other frontend commands:
+
 ```bash
 npm run build
 npm run start
+npm run lint
 ```
 
----
+## Backend Setup
 
-## 6. Optional: Connecting Standalone FastAPI + pgvector Backend
+### 1. Create a Python Virtual Environment
 
-By default, `/api/chat` uses an embedded, strictly grounded hydrogeological rule engine with Amharic & English support. To route to a specialized vector database backend:
+From the repository root:
 
-1. Create a `.env.local` file:
-   ```env
-   FASTAPI_PGVECTOR_URL="http://localhost:8000"
-   ```
-2. The route `/api/chat` will automatically forward user queries to `${FASTAPI_PGVECTOR_URL}/api/chat`. If the external service is unavailable, it gracefully falls back to the embedded TWWD verified knowledge base.
+```powershell
+cd backend
 
----
+python -m venv .venv
 
-## 7. Company Credentials & Licensing
+.\.venv\Scripts\Activate.ps1
+```
 
-* **Company Name:** TIKUR WUHA WELL DRILLING AND RELATED WORK PLC
-* **Amharic:** ጥቁር ውሃ የውሃ ጉድጓድ ቁፋሮ እና ተዛማጅ ስራዎች ኃ/የተ/የግ/ማ
-* **Contractor Grade:** Grade One General Water Well Drilling & Rehabilitation Contractor
-* **Ministry License:** Certificate No. WWDC/1/260
-* **Headquarters:** Addis Ababa, Ethiopia
-* **Field Availability:** 24/7 Two-Shift Field Rigs Nationwide
+If PowerShell blocks environment activation, you can invoke the environment's Python executable directly using:
+
+```powershell
+.\.venv\Scripts\python.exe
+```
+
+### 2. Install Dependencies
+
+Install application dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Install development and test dependencies:
+
+```powershell
+pip install -r requirements-dev.txt
+```
+
+### 3. Configure Environment Variables
+
+Create your local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `backend/.env` and provide the required credentials for the features you intend to run.
+
+Important environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `APP_NAME` | Backend application name |
+| `APP_VERSION` | Backend version |
+| `ENVIRONMENT` | Runtime environment |
+| `LOG_LEVEL` | Application logging level |
+| `ALLOWED_ORIGINS` | Permitted frontend origins |
+| `DATABASE_URL` | Runtime database connection |
+| `DATABASE_MIGRATION_URL` | Direct database connection for Alembic |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GEMINI_EMBEDDING_MODEL` | Embedding model |
+| `GEMINI_EMBEDDING_DIMENSIONS` | Embedding vector dimensions |
+
+**Database connection guidance**
+
+- `DATABASE_URL` is intended for application runtime access and uses the pooled Neon connection.
+- `DATABASE_MIGRATION_URL` is intended for Alembic migrations and uses the direct Neon connection.
+- Both database URLs must contain valid credentials and point to the intended database.
+- Do not commit `.env` or expose database credentials or API keys.
+- The `.env.example` file contains placeholders only.
+
+### 4. Run Database Migrations
+
+From the `backend` directory, configure `DATABASE_MIGRATION_URL` in `.env`, then run:
+
+```powershell
+alembic upgrade head
+```
+
+The current migration history is:
+
+| Revision | Purpose |
+|---|---|
+| `0001_contact_inquiries` | Creates the contact inquiry table and indexes |
+| `0002_documents_and_chunks` | Creates document and document chunk tables, including 768-dimensional embeddings |
+
+Useful migration commands:
+
+```powershell
+alembic current
+alembic history
+```
+
+The migration environment uses the direct migration connection and enables SSL for non-SQLite database connections.
+
+The existing pgvector extension is preserved by the migrations rather than recreated.
+
+### 5. Start the Backend
+
+From the `backend` directory:
+
+```powershell
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+The backend runs locally at:
+
+```text
+http://127.0.0.1:8000
+```
+
+Interactive API documentation (Swagger UI):
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+Health-check endpoints:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Application liveness check |
+| `GET /ready` | Application readiness check |
+
+Test the endpoints from PowerShell:
+
+```powershell
+curl.exe -i http://127.0.0.1:8000/health
+curl.exe -i http://127.0.0.1:8000/ready
+```
+
+## Knowledge Base Ingestion
+
+The backend includes a document ingestion CLI for processing the approved knowledge-base documents stored in `backend/knowledge_base/`.
+
+The ingestion workflow supports:
+
+- Reading and validating source documents
+- Splitting documents into chunks
+- Generating Gemini embeddings
+- Persisting documents and chunks in PostgreSQL
+- Using SHA-256 content hashes to identify unchanged documents
+- Avoiding unnecessary re-embedding of unchanged content
+
+Run a dry-run first to validate the documents and chunking process without generating embeddings or writing to the database:
+
+```powershell
+python -m app.services.ingestion --dry-run
+```
+
+Run ingestion with database persistence and embedding generation:
+
+```powershell
+python -m app.services.ingestion
+```
+
+To force re-embedding, including documents whose content hash has not changed:
+
+```powershell
+python -m app.services.ingestion --force
+```
+
+The normal ingestion workflow requires valid `DATABASE_URL` and `GEMINI_API_KEY` configuration.
+
+## Testing
+
+Run the backend test suite from the `backend` directory:
+
+```powershell
+python -m pytest
+```
+
+The test dependencies are installed through:
+
+```powershell
+pip install -r requirements-dev.txt
+```
+
+## Development Progress
+
+The project is being developed in milestones.
+
+| Milestone | Scope | Status |
+|---|---|---|
+| 1 | Backend foundation and configuration | Completed |
+| 2 | Database models and migrations | Completed |
+| 3 | Knowledge-base chunking and Gemini embeddings | Completed |
+| 4 | Secure knowledge-base ingestion | Completed |
+| 5 | RAG retrieval and backend chat API | Upcoming |
+| 6 | Frontend and backend AI integration | Upcoming |
+| 7 | Deployment preparation and production verification | Upcoming |
+
+The backend currently includes database migrations, document ingestion, and embedding persistence. The complete RAG retrieval and chat API are not yet represented as completed milestones.
+
+## Documentation
+
+Additional project learning and implementation notes are maintained in:
+
+```text
+docs/LEARNING_GUIDE.md
+```
+
+## Security Notes
+
+- Keep API keys, database credentials, and other secrets in local environment variables.
+- Never commit `.env` files.
+- Use the pooled database connection for application runtime and the direct connection for migrations.
+- Validate and review knowledge-base documents before ingestion.
+- Do not expose internal database credentials or sensitive configuration in frontend code or public documentation.
+
+## License
+
+This repository is maintained for the Tikur Wuha Well Drilling & Related Work PLC website and its associated development work.
