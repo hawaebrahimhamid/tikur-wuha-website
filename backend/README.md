@@ -33,3 +33,20 @@ Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
 curl.exe -i http://127.0.0.1:8000/health
 curl.exe -i http://127.0.0.1:8000/ready
 ```
+
+## Knowledge-Base Ingestion CLI (Dry-Run & Persistence)
+
+Validate and chunk the seven approved files under `backend/knowledge_base/` locally without calling Gemini or writing to PostgreSQL:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.services.ingestion --dry-run
+```
+
+Run idempotent ingestion into PostgreSQL (requires `DATABASE_URL` and `GEMINI_API_KEY` configured in `backend/.env`):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.services.ingestion
+```
+
+Pass `--force` to re-embed and update all documents even when their SHA-256 `content_hash` is unchanged.

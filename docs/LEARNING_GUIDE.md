@@ -792,14 +792,95 @@ Keeping embedding generation separate from PostgreSQL writes keeps each layer cl
 
 ---
 
+### Milestone 4 — Secure Document Ingestion Pipeline
+
+**Status: Implemented & Tested Locally (Mocked Gemini + SQLite Tests; No Production Neon Writes Yet) — December 6, 2026**
+
+In Milestone 4, we connected Milestone 2 (`chunking.py`), Milestone 3 (`embeddings.py`), and Milestone 1 (`Document` and `DocumentChunk` ORM models) inside a secure, idempotent ingestion service at `backend/app/services/ingestion.py`.
+
+#### 1. Ingestion Workflow (End-to-End Flow)
+```text
+backend/knowledge_base/*.md (7 approved files, read-only)
+   │
+   ▼ 1. Safe Discovery & Path Validation (discover_approved_knowledge_files, resolve_safe_source_path, validate_source_path)
+   │    - Confirms .md files resolve strictly inside knowledge_base/ (rejects escaping symlinks)
+   │    - Validates normalized relative .md source_path before DB or embedding calls
+   │    - Normalizes line endings (\r\n -> \n) and computes 64-char SHA-256 hash
+   │
+   ▼ 2. Idempotency Check (documents.source_path + content_hash)
+   │    - If unchanged and chunks exist (and force=False) -> status="skipped" (0 API calls)
+   │
+   ▼ 3. Chunking & Remote Embedding BEFORE DB Mutation
+   │    - chunk_markdown_document() -> 38 chunks across all 7 files
+   │    - GeminiEmbeddingService.embed_chunks() -> 768-dim RETRIEVAL_DOCUMENT vectors
+   │    - _validate_embedded_chunks() enforces exact count, 768 dims, finite floats
+   │
+   ▼ 4. Atomic SQLAlchemy Transaction (Document + DocumentChunk)
+        - New doc: insert Document (version=1) -> flush -> insert chunks -> commit
+        - Updated doc: increment version, delete old chunks -> flush -> insert new chunks -> commit
+        - Any SQLAlchemyError -> db.rollback() + IngestionDatabaseError
+```
+
+#### 2. How Duplicate & Repeated Ingestion Is Prevented
+- **Batch-level uniqueness:** `ingest_files()` resolves every file path relative to `base_dir` and rejects duplicate `source_path` entries within the same batch (`IngestionValidationError`).
+- **Content-hash idempotency:** `compute_content_hash()` calculates a 64-character SHA-256 digest over LF-normalized UTF-8 text. If a `Document` row already exists for `source_path` with the same `content_hash` and stored chunks (`> 0`), `ingest_document()` returns `status="skipped"` without calling Gemini or writing to PostgreSQL.
+- **Safe updates (`version` increment):** When content changes (or `force=True`), `Document.version` increments (`existing.version + 1`), existing `DocumentChunk` rows are deleted and flushed (preventing collisions on `uq_document_chunks_document_id_chunk_index`), and the new chunks are inserted with matching `content_hash` and `document_version` in `chunk_metadata`.
+
+#### 3. Transaction Handling & Failure Safety
+- **Embed before mutating the DB:** Chunking and Gemini embedding calls run *before* any database inserts, updates, or chunk deletions. If Gemini returns an error (`IngestionEmbeddingError`) or invalid vector dimensions (`IngestionValidationError`), existing database rows remain completely untouched.
+- **Atomic commit & rollback:** Document and chunk persistence is grouped into a SQLAlchemy transaction. SQLAlchemy errors handled within the persistence transaction trigger `db.rollback()` and are raised as `IngestionDatabaseError`. This protects the existing document and chunks against partial updates during the handled transaction failures.
+- **Per-document transactions in multi-file runs:** `ingest_knowledge_base()` commits each approved document atomically in deterministic filename order, so an error on a later document never loses earlier committed documents and re-running skips already-committed files.
+
+#### 4. Security Controls
+- **Path traversal, symlink-escape & file-type enforcement:** `discover_approved_knowledge_files()` verifies each approved file resolves inside the actual `knowledge_base` directory (rejecting symlinks resolving outside `knowledge_base/`, even if still inside `backend/`), `resolve_safe_source_path()` verifies `.md` files reside inside `base_dir`, and `validate_source_path()` enforces a normalized POSIX-relative `.md` `source_path` in `ingest_document()` (rejecting absolute paths, Windows drive paths, `..` traversal, backslashes, and invalid formats) before any DB or Gemini calls.
+- **Strict vector validation:** `_validate_embedded_chunks()` rejects mismatched vector counts, dimensions != `768`, or non-finite floats before any database write.
+- **Secret-safe logging:** Logs only `source_path`, status, version, chunk counts, and exception class names (`twwd.ingestion`)—never `GEMINI_API_KEY`, `DATABASE_URL`, or credentials.
+- **Factual integrity:** Reads the seven approved Markdown files under `backend/knowledge_base/` read-only without introducing unverified facts or conflating the rig's `750m` rated capacity with `500m` completed depth.
+
+#### 5. Important Functions & Classes in `backend/app/services/ingestion.py`
+| Symbol | Responsibility |
+|---|---|
+| `compute_content_hash(content)` | Computes LF-normalized 64-char SHA-256 hex digest. |
+| `validate_source_path(source_path)` | Enforces a normalized POSIX-relative `.md` `source_path` before DB or API calls. |
+| `resolve_safe_source_path(file_path, base_dir)` | Blocks path traversal and validates `.md` file existence. |
+| `discover_approved_knowledge_files(...)` | Verifies approved `.md` files exist and resolve inside `knowledge_base_dir`. |
+| `ingest_document(db, ...)` | Idempotent single-document chunking, embedding, validation, and atomic DB persistence. |
+| `ingest_file(...)` / `ingest_files(...)` | File-reading and deduplicated multi-file batch orchestration. |
+| `ingest_knowledge_base(db, ...)` | Orchestrates ingestion of all 7 approved TWWD documents. |
+| `_run_cli()` | CLI entrypoint (`python -m app.services.ingestion [--dry-run] [--force]`). |
+
+#### 6. How to Run and Verify
+```powershell
+# Safe local dry-run (validates and chunks all 7 files; zero Gemini or DB calls)
+cd backend
+.\.venv\Scripts\python.exe -m app.services.ingestion --dry-run
+
+# Run focused Milestone 4 ingestion tests (mocked Gemini + in-memory SQLite)
+cd ..
+.\backend\.venv\Scripts\python.exe -m pytest backend\tests\test_ingestion.py -v
+```
+
+*(Production Neon ingestion requires explicit approval and configured `DATABASE_URL` + `GEMINI_API_KEY` in `backend/.env`.)*
+
+#### 7. Bug-Fix Note: Initializing Chunk Metadata Copies (`_build_chunk_metadata()`)
+- **Why uninitialized `metadata` raises an error:** Python requires `metadata` to be bound before using subscript assignment such as `metadata["content_hash"] = ...`. If the name is undefined, Python raises `NameError`; if it is a local variable accessed before assignment, Python raises `UnboundLocalError`.
+- **Why `dict(chunk.metadata)` creates a separate dictionary:** Calling `dict(chunk.metadata)` constructs a new shallow-copy `dict` at a different memory reference rather than aliasing `metadata = chunk.metadata`.
+- **Preserving chunker output while adding ingestion fields:** Copying `chunk.metadata` keeps Milestone 2's original chunk metadata intact while allowing Milestone 4 to attach `content_hash`, `document_version`, `embedding_model`, and `embedding_dimensions` to the returned dictionary stored in `DocumentChunk.chunk_metadata`.
+- **Why test non-mutation of the original dictionary:** Testing that `chunk.metadata` stays unchanged catches aliasing bugs (`metadata = chunk.metadata`) where mutating the returned dict would silently corrupt caller-owned `DocumentChunkData` objects across retries or shared chunk lists.
+
+---
 ## Phase Log (Updated After Each Phase)
 
-- **Phase 0:** Documentation & company-facts verification checklist created; Python/credential pre-check completed; live Gemini SDK check pending user API key configuration.
+- **Phase 0:** Documentation and company-facts verification checklist created; Python and credential pre-check completed. Gemini embedding model `gemini-embedding-001` verified at 768 dimensions for both retrieval task types. Flash generation remains unverified due to capacity and quota interruptions.
+
 - **Phase 1:** Standalone `backend/` FastAPI foundation, typed settings (`config.py`), CORS configuration, `/health`, and truthful `/ready` implemented and tested locally in `backend/.venv`.
-- **Phase 2 (Completed — Verified on Neon):** SQLAlchemy + `psycopg[binary]` + Alembic setup, `ContactInquiry` model, and `POST /api/v1/contact` implemented. Neon migration `0001_contact_inquiries` successfully applied and verified. Database schema and indexes confirmed, pgvector 0.8.7 preserved, `/health` and `/ready` returned HTTP 200, and contact API returned HTTP 201 with successful Neon persistence verification and test-record cleanup. Automated tests: 13 passed.
-- **Phase 3 (In Progress):**
-  - *Gemini Pre-check:* API key detection and model listing succeeded; `gemini-embedding-001` verified at 768 dimensions for both retrieval task types; Flash generation remains unverified due to capacity/quota interruptions.
+
+- **Phase 2 (Completed — Verified on Neon):** SQLAlchemy, `psycopg[binary]`, and Alembic setup; `ContactInquiry` model and `POST /api/v1/contact` implemented. Neon migration `0001_contact_inquiries` successfully applied and verified. Database schema and indexes confirmed, pgvector 0.8.7 preserved, health and readiness endpoints returned HTTP 200, and contact API returned HTTP 201 with successful Neon persistence verification and test-record cleanup. Automated tests: 13 passed.
+
+- **Phase 3 — Knowledge Base and RAG Milestones:**
   - *Milestone 1 (Completed — Applied to Neon):* Added `Document` and `DocumentChunk` ORM models plus Alembic migration `0002_documents_and_chunks` (21 tests passing, committed at `917634c`).
-  - *Milestone 2 (Completed & Committed — `6c3916c`):* Implemented reusable Markdown-aware chunking service (`backend/app/services/chunking.py`) supporting English and Amharic, heading/metadata preservation, 300–350 token sizing with ~40–50 token overlap, post-review edge-case fixes, and all 7 approved knowledge-base files (33 tests passing).
-  - *Milestone 3 (Completed Locally):* Added typed Gemini settings (`config.py`, `.env.example`) and synchronous embedding service (`backend/app/services/embeddings.py`) using `google-genai==3.7.0`, `gemini-embedding-001`, 768-dim validation, `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types, retry handling, and mocked unit tests (45 tests passing).
-- Phase 4–7: Pending.
+  - *Milestone 2 (Completed & Committed — `6c3916c`):* Implemented reusable Markdown-aware chunking service (`backend/app/services/chunking.py`) supporting English and Amharic, heading and metadata preservation, and all seven approved knowledge-base documents (33 tests passing).
+  - *Milestone 3 (Completed & Committed):* Added typed Gemini settings and synchronous embedding service (`backend/app/services/embeddings.py`) using `google-genai==3.7.0`, `gemini-embedding-001`, 768-dimensional validation, retrieval task types, retry handling, and mocked unit tests (45 tests passing).
+  - *Milestone 4 (Implementation and local verification completed; Git checkpoint pending):* Implemented secure, idempotent knowledge-base ingestion service and CLI (`backend/app/services/ingestion.py`) with SHA-256 change detection, transaction handling, source-path validation, and knowledge-base directory symlink containment checks. Full backend test suite: 80 passed.
+
+- **Phase 4:** Pending.
